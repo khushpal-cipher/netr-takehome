@@ -128,7 +128,7 @@ def competitor_takeover(con, day, base_days, min_gain=0.8):
         thr = base_r + (now_r - base_r) / 2
         since = None
         have = dict(perday)   # a measured day with no ads from this brand is 0, not skipped
-        mdays = [x[0] for x in con.execute("SELECT DISTINCT day FROM snapshots WHERE city=? AND keyword=? AND total>0 ORDER BY day", (r["city"], r["keyword"]))]
+        mdays = [x[0] for x in con.execute("SELECT DISTINCT day FROM snapshots WHERE city=? AND keyword=? AND total>0 AND day<=? ORDER BY day", (r["city"], r["keyword"], day))]
         perday = [(d_, have.get(d_) or 0.0) for d_ in mdays]
         for d_, v in reversed(perday):
             if v is not None and v >= thr:
