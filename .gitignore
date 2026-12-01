@@ -1,0 +1,7 @@
+*.db
+*.db-wal
+*.db-shm
+__pycache__/
+.env
+*.key
+mock.pid
