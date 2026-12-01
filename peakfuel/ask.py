@@ -1,10 +1,10 @@
 """Ask-box. The model only WRITES SQL; the answer text is built from the rows that SQL returns.
 
 Safety: read-only SQLite connection + authorizer allowing SELECT on four views/tables only, row cap, no model access to raw files.
-Provider by env: ASK_PROVIDER=anthropic (ANTHROPIC_API_KEY) or openai (OPENAI_API_KEY, ASK_BASE_URL); model ASK_MODEL (required for live mode: we do not guess a model id). With no key the box runs an offline rule-based router so the
+Provider by env: ASK_PROVIDER=anthropic|openai|groq|gemini|nvidia (each with its own key variable, optional ASK_BASE_URL); model ASK_MODEL (required for live mode: we do not guess a model id). With no key the box runs an offline rule-based router so the
 page, tests and eval still run; it says which mode answered. Every number in a live answer is checked against the rows.
 """
-import json, os, re, sqlite3, urllib.request
+import json, os, re, sqlite3, time, urllib.error, urllib.request
 
 ALLOWED = {"snapshots", "top8", "keywords", "stores"}
 SCHEMA = """Tables (SQLite, read only):
@@ -129,19 +129,40 @@ def fmt(cols, rows):
 
 
 # ---------------------------------------------------------------- live model
-def llm(system, user, max_tokens=700):
-    """Provider via env. ASK_PROVIDER=anthropic (default; key ANTHROPIC_API_KEY) or openai (any OpenAI-compatible
-    endpoint: key OPENAI_API_KEY, base ASK_BASE_URL default https://api.openai.com/v1). Model: ASK_MODEL."""
+# name -> (key env var, default OpenAI-compatible base URL). "openai" also covers any other compatible endpoint via ASK_BASE_URL.
+PROVIDERS = {
+    "openai": ("OPENAI_API_KEY", "https://api.openai.com/v1"),
+    "groq": ("GROQ_API_KEY", "https://api.groq.com/openai/v1"),
+    "gemini": ("GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai"),
+    "nvidia": ("NVIDIA_API_KEY", "https://integrate.api.nvidia.com/v1"),
+}
+
+
+def key_env():
+    prov = os.environ.get("ASK_PROVIDER", "anthropic")
+    return "ANTHROPIC_API_KEY" if prov == "anthropic" else PROVIDERS.get(prov, ("OPENAI_API_KEY", None))[0]
+
+
+def llm(system, user, max_tokens=2000):
+    """Provider via env. ASK_PROVIDER = anthropic (default) | openai | groq | gemini | nvidia. The key comes from the provider's own
+    variable (ANTHROPIC_API_KEY, OPENAI_API_KEY, GROQ_API_KEY, GEMINI_API_KEY, NVIDIA_API_KEY); ASK_BASE_URL overrides the endpoint.
+    Model: ASK_MODEL (required, never guessed)."""
     prov = os.environ.get("ASK_PROVIDER", "anthropic")
     model = os.environ.get("ASK_MODEL")
-    if prov == "openai":
-        base = os.environ.get("ASK_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    if prov in PROVIDERS:
+        base = os.environ.get("ASK_BASE_URL", PROVIDERS[prov][1]).rstrip("/")
         body = json.dumps({"model": model, "max_tokens": max_tokens, "temperature": 0,
                            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}).encode()
         req = urllib.request.Request(base + "/chat/completions", body, {
-            "Authorization": "Bearer " + os.environ["OPENAI_API_KEY"], "content-type": "application/json"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return json.loads(r.read())["choices"][0]["message"]["content"]
+            "Authorization": "Bearer " + os.environ[key_env()], "content-type": "application/json", "User-Agent": "peakfuel-askbox/1.0"})
+        for attempt in range(6):   # free tiers rate-limit hard: wait as told and retry
+            try:
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    return json.loads(r.read())["choices"][0]["message"]["content"]
+            except urllib.error.HTTPError as e:
+                if e.code not in (429, 503) or attempt == 5:
+                    raise
+                time.sleep(min(60, float(e.headers.get("retry-after") or 5 * (attempt + 1))))
     body = json.dumps({"model": model, "max_tokens": max_tokens, "temperature": 0, "system": system,
                        "messages": [{"role": "user", "content": user}]}).encode()
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", body, {
@@ -151,7 +172,7 @@ def llm(system, user, max_tokens=700):
 
 
 def have_key():
-    return bool(os.environ.get("ASK_MODEL")) and bool(os.environ.get("OPENAI_API_KEY" if os.environ.get("ASK_PROVIDER") == "openai" else "ANTHROPIC_API_KEY"))
+    return bool(os.environ.get("ASK_MODEL")) and bool(os.environ.get(key_env()))
 
 
 def numbers_ok(text, cols, rows):
@@ -183,7 +204,7 @@ def answer(question, dbpath):
     if have_key():
         try:
             out = llm(SCHEMA + '\nReply with ONLY JSON: {"refuse": false, "sql": "<one SELECT>"} or {"refuse": true, "reason": "<why this data cannot answer it>"}. '
-                      "Refuse questions about revenue, sales, forecasts, other platforms, or dates outside the data. Always include columns that show measured counts. Add LIMIT.", question)
+                      "Refuse questions about revenue, sales, forecasts, other platforms, or dates outside the data. For visibility or performance questions, compute the monthly_searches-weighted Peakfuel shares exactly as defined (slots = min(8,total), total>0, only the days asked) and return the columns organic_share_pct and sponsored_share_pct (percent, 1 decimal) first, then measured_searches (count of snapshots used). Do not return raw slot counts as the answer. Add LIMIT.", question)
             j = json.loads(re.search(r"\{.*\}", out, re.S).group(0))
             if j.get("refuse"):
                 return {"text": j.get("reason", "Outside the data."), "mode": "live", "refused": True}
