@@ -1,0 +1,1 @@
+2026-12-01T07:26:13Z STOP: bot challenge (HTTP 202, x-amzn-waf-action=challenge). Not attempting to get past it.
