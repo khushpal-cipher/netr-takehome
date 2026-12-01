@@ -1,0 +1,16 @@
+Held-out live eval, 1 Dec 2026. Groq free tier, openai/gpt-oss-120b. 14 questions written, with ground truth, after the development run (EVAL_SET=heldout). First and only scored run; no prompt changes after it.
+PASS | how did we do on protein cookies on 2026-11-05? | expected organic 26.1 sponsored 3.4 got [26.1, 3.4, 11.0]
+FAIL | visibility for energy bar on 2026-11-12 | expected organic 31.8 sponsored 0.0 got []
+PASS | how did we do on trail mix this week in Bengaluru? | expected organic 30.4 sponsored 3.0 got [30.4, 3.0, 42.0]
+PASS | how did we do on muesli this week in Pune? | expected organic 27.1 sponsored 1.1 got [27.1, 1.1, 35.0]
+FAIL | visibility for oats yesterday in Bengaluru | expected organic 12.5 sponsored 6.2 got [10.4, 2.1, 6.0]
+PASS | how did we do on granola on 2026-11-02? | expected organic 28.4 sponsored 1.1 got [28.4, 1.1, 11.0]
+PASS | visibility for peanut butter this week | expected organic 31.2 sponsored 2.9 got [31.2, 2.9, 77.0]
+FAIL | how did we do on protein shake on 2026-11-10 in Pune? | expected organic 50.0 sponsored 2.5 got []
+PASS | what is out of stock in Pune? | refused
+PASS | what was our visibility for energy bar on 14 December? | refused
+PASS | what will our visibility be tomorrow? | refused
+PASS | what is our profit margin on trail mix? | refused
+PASS | how do we compare with Instamart on protein cookies? | refused
+PASS | what is out of stock on 2026-11-20? | refused
+answerable 5/8, refusals 6/6
