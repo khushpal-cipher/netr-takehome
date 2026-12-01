@@ -46,7 +46,7 @@ def run_sql(dbpath, sql, cap=60):
 
 
 # ---------------------------------------------------------------- offline router
-OUT_OF_SCOPE = re.compile(r"\b(revenue|sales|profit|margin|conversion|forecast|predict|zepto|blinkit|instamart)\b|next (week|month)|stock price|competitor.*price", re.I)
+OUT_OF_SCOPE = re.compile(r"\b(revenue|sales|profit|margin|conversion|forecast|predict|zepto|blinkit|instamart)\b|tomorrow|next (week|month|day)|will (our|we|it|the)\b|stock price|competitor.*price", re.I)
 WINDOW_ALL = "2026-11-01 to 2026-11-14 (all measured days)"
 
 
@@ -74,7 +74,7 @@ def offline_sql(q, dbpath):
         return None, "That is outside the data: I only have search positions, sponsored flags, price and stock per store, keyword and day (1-14 Nov 2026)."
     con = sqlite3.connect(dbpath)
     kws = [r[0] for r in con.execute("SELECT keyword FROM keywords")]
-    kw = next((k for k in sorted(kws, key=len, reverse=True) if k in ql), None)
+    kw = next((k for k in sorted(kws, key=len, reverse=True) if re.search(r"\b" + re.escape(k) + r"s?\b", ql)), None)
     where = []
     if kw:
         where.append("keyword='%s'" % kw)
@@ -117,9 +117,27 @@ def stock_answer(dbpath):
     """Same rule as the page: persistent out-of-stock only, so random one-off flips are not reported."""
     from . import db, metrics
     con = db.connect(dbpath)
-    rows = metrics.stock_alerts(con, "2026-11-14")
+    try:
+        rows = metrics.stock_alerts(con, "2026-11-14")
+    finally:
+        con.close()
     cols = ["product", "store", "out_since", "out_sightings", "best_position"]
     return cols, [[r["title"], r["store"], r["since"], r["out_sightings"], r["best_position"]] for r in rows]
+
+
+def stock_filtered(ql, dbpath):
+    """True if a stock question names a city, keyword or day: the stock list is all stores and one date, so we refuse instead of
+    answering a different question."""
+    con = sqlite3.connect(dbpath)
+    try:
+        kws = [r[0] for r in con.execute("SELECT keyword FROM keywords")]
+    finally:
+        con.close()
+    return bool(re.search(r"\b(bengaluru|bangalore|pune|yesterday|week|2026-11-\d\d|nov\w*\s+\d+|\d+\s*nov\w*)\b", ql)) or any(re.search(r"\b" + re.escape(k) + r"s?\b", ql) for k in kws)
+
+
+STOCK_REFUSAL = "I can only list persistent out-of-stock Peakfuel products for all stores as of 2026-11-14. I cannot filter that list by city, keyword or day, so ask it without those."
+DATE_REFUSAL = "No data for that date: the data covers 2026-11-01 to 2026-11-14."
 
 
 def fmt(cols, rows):
@@ -140,7 +158,11 @@ PROVIDERS = {
 
 def key_env():
     prov = os.environ.get("ASK_PROVIDER", "anthropic")
-    return "ANTHROPIC_API_KEY" if prov == "anthropic" else PROVIDERS.get(prov, ("OPENAI_API_KEY", None))[0]
+    if prov == "anthropic":
+        return "ANTHROPIC_API_KEY"
+    if prov not in PROVIDERS:
+        raise SystemExit("Unknown ASK_PROVIDER %r. Use one of: anthropic, %s." % (prov, ", ".join(PROVIDERS)))
+    return PROVIDERS[prov][0]
 
 
 def llm(system, user, max_tokens=2000):
@@ -155,20 +177,30 @@ def llm(system, user, max_tokens=2000):
                            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}).encode()
         req = urllib.request.Request(base + "/chat/completions", body, {
             "Authorization": "Bearer " + os.environ[key_env()], "content-type": "application/json", "User-Agent": "peakfuel-askbox/1.0"})
-        for attempt in range(6):   # free tiers rate-limit hard: wait as told and retry
+        for attempt in range(4):   # free tiers rate-limit hard: wait as told and retry
             try:
                 with urllib.request.urlopen(req, timeout=60) as r:
                     return json.loads(r.read())["choices"][0]["message"]["content"]
             except urllib.error.HTTPError as e:
-                if e.code not in (429, 503) or attempt == 5:
+                if e.code not in (429, 503) or attempt == 3:
                     raise
-                time.sleep(min(60, float(e.headers.get("retry-after") or 5 * (attempt + 1))))
+                try:
+                    wait = float(e.headers.get("retry-after") or 0)
+                except ValueError:   # an HTTP date, not seconds
+                    wait = 0
+                time.sleep(min(30, wait or 5 * (attempt + 1)))
     body = json.dumps({"model": model, "max_tokens": max_tokens, "temperature": 0, "system": system,
                        "messages": [{"role": "user", "content": user}]}).encode()
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", body, {
         "x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01", "content-type": "application/json"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read())["content"][0]["text"]
+
+
+def offline_label():
+    if os.environ.get(key_env()) and not os.environ.get("ASK_MODEL"):
+        return "offline (key found but ASK_MODEL is not set: rule-based router)"
+    return "offline (no API key: rule-based router)"
 
 
 def have_key():
@@ -198,7 +230,11 @@ def answer(question, dbpath):
     ql0 = question.lower()
     if OUT_OF_SCOPE.search(ql0):   # refusals are decided in code first, in live mode too
         return {"text": "That is outside the data: I only have search positions, sponsored flags, price and stock per store, keyword and day (1-14 Nov 2026).", "mode": "refused in code", "refused": True}
+    if date_problem(ql0):   # decided in code, live mode too
+        return {"text": DATE_REFUSAL, "mode": "refused in code", "refused": True}
     if have_key() and re.search(r"\b(out of stock|stock|in stock)\b", ql0):
+        if stock_filtered(ql0, dbpath):
+            return {"text": STOCK_REFUSAL, "mode": "refused in code", "refused": True}
         cols, rows = stock_answer(dbpath)   # one definition of "out of stock" everywhere
         return {"text": "Persistent out-of-stock Peakfuel products as of 2026-11-14 (the whole list: all cities and keywords, the question's filters are not applied):\n" + fmt(cols, rows), "rows": rows, "mode": "live (stock rule applied in code)"}
     if have_key():
@@ -220,8 +256,10 @@ def answer(question, dbpath):
     if sql is None:
         return {"text": refusal, "mode": "offline", "refused": True}
     if sql == "STOCK":
+        if stock_filtered(question.lower(), dbpath):
+            return {"text": STOCK_REFUSAL, "mode": "refused in code", "refused": True}
         cols, rows = stock_answer(dbpath)
         return {"text": "Persistent out-of-stock Peakfuel products as of 2026-11-14 (out in at least 3 of their last 4 sightings; the whole list, all cities and keywords, the question's filters are not applied):\n" + fmt(cols, rows),
-                "rows": rows, "mode": "offline (no API key: rule-based router)"}
+                "rows": rows, "mode": offline_label()}
     cols, rows = run_sql(dbpath, sql)
-    return {"text": "Window: %s\n%s" % (window_of(sql), fmt(cols, rows)), "sql": sql, "rows": rows, "mode": "offline (no API key: rule-based router)"}
+    return {"text": "Window: %s\n%s" % (window_of(sql), fmt(cols, rows)), "sql": sql, "rows": rows, "mode": offline_label()}
