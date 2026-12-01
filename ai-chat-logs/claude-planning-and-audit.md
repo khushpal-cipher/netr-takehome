@@ -1478,3 +1478,547 @@ Haiku 5.5
  Medium
 Auto
 Claude finished the response
+
+---
+## Later exchanges in the same chat (1 Dec 2026, afternoon)
+The chat page only loads part of a long conversation, so these two exchanges are added from the exact texts we sent and the exact replies, in order.
+
+### You said (re-audit 3)
+RE-AUDIT 3 (final code, with a live run). Your last re-audit found N1-N12. What we did since: N1 fixed (competitor 'since' now builds a value for every measured day, 0 when absent); N3 partly (stock answer states it ignores question filters; refusals run in code BEFORE the model in live mode too; 'stock price' back in OUT_OF_SCOPE); N4 README corrected (ASK_MODEL required, stock path documented as computed in code from results table); N6 fixed (non-dict result rejected); N10 fixed (CLI --day/--store parameterised); P1/P4 half-page wording partly. NOT fixed, on purpose or no time: N2 (two coverage definitions), N5 (stock 'since' only renamed in README), N7, N8, N9, N11, M5 numbers_ok whitelist, M13. New: providers groq/gemini/nvidia/openai/anthropic via env, 429 retry honouring Retry-After. LIVE RUN: Groq free tier, openai/gpt-oss-120b, same 38 questions, ground truth in plain Python from raw tables: first run 21/30 answerable (model returned slot counts, not shares); after adding to the prompt 'return organic_share_pct and sponsored_share_pct first, then measured_searches', a fresh full re-run gave 28/30 answerable and 8/8 refusals. Misses: peanut butter yesterday (model 30.7 vs truth 31.8) and granola on 2026-11-09 (empty rows). The checker accepts a share as fraction or percent. Resume test re-run on final crawler: hash equal, no duplicates, Ctrl+C 2.3s. Please: (1) say which of N1-N12 are now FIXED / STILL OPEN with evidence; (2) judge whether the live result is reported honestly in the README and whether the prompt change counts as tuning to the eval; (3) find new bugs in the changed code; (4) rank what a reviewer would punish most, and which 3 fixes matter most before sending. Be strict.
+=== FILE peakfuel/ask.py ===
+"""Ask-box. The model only WRITES SQL; the answer text is built from the rows that SQL returns.
+
+Safety: read-only SQLite connection + authorizer allowing SELECT on four views/tables only, row cap, no model access to raw files.
+Provider by env: ASK_PROVIDER=anthropic|openai|groq|gemini|nvidia (each with its own key variable, optional ASK_BASE_URL); model ASK_MODEL (required for live mode: we do not guess a model id). With no key the box runs an offline rule-based router so the
+page, tests and eval still run; it says which mode answered. Every number in a live answer is checked against the rows.
+"""
+import json, os, re, sqlite3, time, urllib.error, urllib.request
+
+ALLOWED = {"snapshots", "top8", "keywords", "stores"}
+SCHEMA = """Tables (SQLite, read only):
+snapshots(store_id, store, city, keyword, monthly_searches, day 'YYYY-MM-DD', total, level)  -- one row per MEASURED store x keyword x day; total = number of results (0 = no results); level full|top8
+top8(store_id, store, city, keyword, monthly_searches, day, position 1-8, product_id, title, brand, price, mrp, in_stock 0/1, sponsored 0/1, is_peakfuel 0/1)  -- first-screen slots of measured snapshots
+keywords(keyword, monthly_searches)   stores(store_id, name, city)
+Data covers 2026-11-01..2026-11-14. Unmeasured searches have NO rows (never treat missing as zero).
+Definitions: slots = min(8,total) per snapshot (exclude total=0). organic share = Peakfuel organic slots/slots; sponsored share = Peakfuel sponsored slots/slots; report them separately, never add. Weighted share = sum(monthly_searches*share)/sum(monthly_searches).
+'this week' / 'yesterday' are relative to the latest measured day, 2026-11-14, not today. 'this week' = 2026-11-08..2026-11-14."""
+
+
+def ro(dbpath):
+    con = sqlite3.connect("file:%s?mode=ro" % os.path.abspath(dbpath), uri=True)
+    con.row_factory = sqlite3.Row
+
+    def auth(action, a1, a2, db, src):
+        if action == 21:  # SQLITE_SELECT
+            return sqlite3.SQLITE_OK
+        if action == 20:  # SQLITE_READ
+            return sqlite3.SQLITE_OK if (a1 in ALLOWED or src in ALLOWED) else sqlite3.SQLITE_DENY
+        if action == 31:  # SQLITE_FUNCTION
+            return sqlite3.SQLITE_OK
+        return sqlite3.SQLITE_DENY
+    con.set_authorizer(auth)
+    return con
+
+
+def run_sql(dbpath, sql, cap=60):
+    s = sql.strip().rstrip(";")
+    if not re.match(r"(?is)^(select|with)\b", s) or ";" in s:
+        raise ValueError("only a single SELECT is allowed")
+    con = ro(dbpath)
+    try:
+        cur = con.execute("SELECT * FROM (%s) LIMIT %d" % (s, cap))
+        cols = [c[0] for c in cur.description]
+        return cols, [list(r) for r in cur.fetchall()]
+    finally:
+        con.close()
+
+
+# ---------------------------------------------------------------- offline router
+OUT_OF_SCOPE = re.compile(r"\b(revenue|sales|profit|margin|conversion|forecast|predict|zepto|blinkit|instamart)\b|next (week|month)|stock price|competitor.*price", re.I)
+WINDOW_ALL = "2026-11-01 to 2026-11-14 (all measured days)"
+
+
+MON = r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+
+
+def date_problem(ql):
+    """True if the question names a date outside 1-14 Nov 2026: ISO dates, '20 november', 'nov 20', or any other month name."""
+    for y, m, d in re.findall(r"\b(\d{4})-(\d{2})-(\d{2})\b", ql):
+        if (y, m) != ("2026", "11") or not 1 <= int(d) <= 14:
+            return True
+    for d, mon in re.findall(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?" + MON + r"\b", ql):
+        if not (mon.startswith("nov") and 1 <= int(d) <= 14):
+            return True
+    for mon, d in re.findall(r"\b" + MON + r"\s+(\d{1,2})\b", ql):
+        if not (mon.startswith("nov") and 1 <= int(d) <= 14):
+            return True
+    named = [m for m in re.findall(r"\b" + MON + r"\b", re.sub(r"\bmay (i|we|you)\b", "", ql))]
+    return any(not m.startswith("nov") for m in named)
+
+
+def offline_sql(q, dbpath):
+    ql = q.lower()
+    if OUT_OF_SCOPE.search(ql):
+        return None, "That is outside the data: I only have search positions, sponsored flags, price and stock per store, keyword and day (1-14 Nov 2026)."
+    con = sqlite3.connect(dbpath)
+    kws = [r[0] for r in con.execute("SELECT keyword FROM keywords")]
+    kw = next((k for k in sorted(kws, key=len, reverse=True) if k in ql), None)
+    where = []
+    if kw:
+        where.append("keyword='%s'" % kw)
+    m = re.search(r"2026-11-(\d\d)", ql) or re.search(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+nov", ql) or re.search(r"\bnov[a-z]*\s+(\d{1,2})\b", ql)
+    if "yesterday" in ql or "latest" in ql or "today" in ql:
+        where.append("day='2026-11-14'")
+    elif "this week" in ql or "last 7" in ql or "past week" in ql:
+        where.append("day BETWEEN '2026-11-08' AND '2026-11-14'")
+    elif m:
+        where.append("day='2026-11-%02d'" % int(m.group(1)))
+    if date_problem(ql):
+        return None, "No data for that date: the data covers 2026-11-01 to 2026-11-14."
+    city = next((c for c in ("bengaluru", "pune") if c in ql), None)
+    if city:
+        where.append("city='%s'" % city.title())
+    w = (" AND " + " AND ".join(where)) if where else ""
+    if re.search(r"\b(out of stock|stock|stocks|in stock)\b", ql):
+        return "STOCK", None
+    if re.search(r"\b(who|competitors?|brands?)\b", ql) and re.search(r"\b(sponsor\w*|ads?|advertis\w*)\b", ql):
+        return ("SELECT brand, sum(sponsored) AS sponsored_slots, sum(1-sponsored) AS organic_slots FROM top8 WHERE brand!='Peakfuel'%s GROUP BY brand ORDER BY sponsored_slots DESC" % w), None
+    if re.search(r"visib|\bshare\b|how did we do|how are we|perform|\brank|\bslots?\b", ql):
+        inner = ("SELECT t.store_id, t.keyword, t.monthly_searches AS w, t.day, "
+                 "sum(CASE WHEN t.is_peakfuel AND t.sponsored=0 THEN 1.0 ELSE 0 END)/min(8,s.total) AS org, "
+                 "sum(CASE WHEN t.is_peakfuel AND t.sponsored=1 THEN 1.0 ELSE 0 END)/min(8,s.total) AS spo "
+                 "FROM top8 t JOIN snapshots s ON s.store_id=t.store_id AND s.keyword=t.keyword AND s.day=t.day WHERE s.total>0%s "
+                 "GROUP BY t.store_id, t.keyword, t.day" % w.replace("keyword=", "t.keyword=").replace("day", "t.day").replace("city=", "t.city=").replace(" AND t.t.", " AND t."))
+        return ("SELECT round(100.0*sum(w*org)/sum(w),1) AS organic_share_pct, round(100.0*sum(w*spo)/sum(w),1) AS sponsored_share_pct, count(*) AS measured_snapshots FROM (%s)" % inner), None
+    return None, "I could not map that question offline. Set ANTHROPIC_API_KEY to enable the full assistant."
+
+
+def window_of(sql):
+    m = re.search(r"day BETWEEN '([\d-]+)' AND '([\d-]+)'", sql or "")
+    if m:
+        return "%s to %s" % m.groups()
+    m = re.search(r"day='([\d-]+)'", sql or "")
+    return m.group(1) if m else WINDOW_ALL
+
+
+def stock_answer(dbpath):
+    """Same rule as the page: persistent out-of-stock only, so random one-off flips are not reported."""
+    from . import db, metrics
+    con = db.connect(dbpath)
+    rows = metrics.stock_alerts(con, "2026-11-14")
+    cols = ["product", "store", "out_since", "out_sightings", "best_position"]
+    return cols, [[r["title"], r["store"], r["since"], r["out_sightings"], r["best_position"]] for r in rows]
+
+
+def fmt(cols, rows):
+    if not rows:
+        return "No measured data matches. (Unmeasured days are not treated as zero.)"
+    return "\n".join(" | ".join(str(c) for c in cols) if i < 0 else " | ".join("" if v is None else str(v) for v in r) for i, r in [(-1, cols)] + list(enumerate(rows)))
+
+
+# ---------------------------------------------------------------- live model
+# name -> (key env var, default OpenAI-compatible base URL). "openai" also covers any other compatible endpoint via ASK_BASE_URL.
+PROVIDERS = {
+    "openai": ("OPENAI_API_KEY", "https://api.openai.com/v1"),
+    "groq": ("GROQ_API_KEY", "https://api.groq.com/openai/v1"),
+    "gemini": ("GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai"),
+    "nvidia": ("NVIDIA_API_KEY", "https://integrate.api.nvidia.com/v1"),
+}
+
+
+def key_env():
+    prov = os.environ.get("ASK_PROVIDER", "anthropic")
+    return "ANTHROPIC_API_KEY" if prov == "anthropic" else PROVIDERS.get(prov, ("OPENAI_API_KEY", None))[0]
+
+
+def llm(system, user, max_tokens=2000):
+    """Provider via env. ASK_PROVIDER = anthropic (default) | openai | groq | gemini | nvidia. The key comes from the provider's own
+    variable (ANTHROPIC_API_KEY, OPENAI_API_KEY, GROQ_API_KEY, GEMINI_API_KEY, NVIDIA_API_KEY); ASK_BASE_URL overrides the endpoint.
+    Model: ASK_MODEL (required, never guessed)."""
+    prov = os.environ.get("ASK_PROVIDER", "anthropic")
+    model = os.environ.get("ASK_MODEL")
+    if prov in PROVIDERS:
+        base = os.environ.get("ASK_BASE_URL", PROVIDERS[prov][1]).rstrip("/")
+        body = json.dumps({"model": model, "max_tokens": max_tokens, "temperature": 0,
+                           "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}).encode()
+        req = urllib.request.Request(base + "/chat/completions", body, {
+            "Authorization": "Bearer " + os.environ[key_env()], "content-type": "application/json", "User-Agent": "peakfuel-askbox/1.0"})
+        for attempt in range(6):   # free tiers rate-limit hard: wait as told and retry
+            try:
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    return json.loads(r.read())["choices"][0]["message"]["content"]
+            except urllib.error.HTTPError as e:
+                if e.code not in (429, 503) or attempt == 5:
+                    raise
+                time.sleep(min(60, float(e.headers.get("retry-after") or 5 * (attempt + 1))))
+    body = json.dumps({"model": model, "max_tokens": max_tokens, "temperature": 0, "system": system,
+                       "messages": [{"role": "user", "content": user}]}).encode()
+    req = urllib.request.Request("https://api.anthropic.com/v1/messages", body, {
+        "x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01", "content-type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())["content"][0]["text"]
+
+
+def have_key():
+    return bool(os.environ.get("ASK_MODEL")) and bool(os.environ.get(key_env()))
+
+
+def numbers_ok(text, cols, rows):
+    """Every number in the answer must appear in the returned rows (allowing rounding to 1 decimal / percent form)."""
+    have = set()
+    for r in rows:
+        for v in r:
+            if isinstance(v, (int, float)):
+                have |= {str(round(v, 1)).rstrip("0").rstrip("."), str(round(v)), str(round(v, 2)), str(v)}
+                have |= {str(round(v * 100, 1)).rstrip("0").rstrip("."), str(round(v * 100))}
+            elif isinstance(v, str):
+                have |= set(re.findall(r"\d+(?:\.\d+)?", v))
+    for n in re.findall(r"\d+(?:\.\d+)?", text):
+        if n.rstrip("0").rstrip(".") not in have and n not in have and n not in ("2026", "11", "14", "8", "1", "7"):
+            return False
+    return True
+
+
+def answer(question, dbpath):
+    question = question.strip()[:500]
+    if not question:
+        return {"text": "Ask a question about Peakfuel's search visibility.", "mode": "none"}
+    ql0 = question.lower()
+    if OUT_OF_SCOPE.search(ql0):   # refusals are decided in code first, in live mode too
+        return {"text": "That is outside the data: I only have search positions, sponsored flags, price and stock per store, keyword and day (1-14 Nov 2026).", "mode": "refused in code", "refused": True}
+    if have_key() and re.search(r"\b(out of stock|stock|in stock)\b", ql0):
+        cols, rows = stock_answer(dbpath)   # one definition of "out of stock" everywhere
+        return {"text": "Persistent out-of-stock Peakfuel products as of 2026-11-14 (the whole list: all cities and keywords, the question's filters are not applied):\n" + fmt(cols, rows), "rows": rows, "mode": "live (stock rule applied in code)"}
+    if have_key():
+        try:
+            out = llm(SCHEMA + '\nReply with ONLY JSON: {"refuse": false, "sql": "<one SELECT>"} or {"refuse": true, "reason": "<why this data cannot answer it>"}. '
+                      "Refuse questions about revenue, sales, forecasts, other platforms, or dates outside the data. For visibility or performance questions, compute the monthly_searches-weighted Peakfuel shares exactly as defined (slots = min(8,total), total>0, only the days asked) and return the columns organic_share_pct and sponsored_share_pct (percent, 1 decimal) first, then measured_searches (count of snapshots used). Do not return raw slot counts as the answer. Add LIMIT.", question)
+            j = json.loads(re.search(r"\{.*\}", out, re.S).group(0))
+            if j.get("refuse"):
+                return {"text": j.get("reason", "Outside the data."), "mode": "live", "refused": True}
+            cols, rows = run_sql(dbpath, j["sql"])
+            text = llm("Answer the brand manager in 2-4 plain sentences using ONLY the rows given. Quote numbers exactly as they appear. "
+                       "Say organic and sponsored separately. If rows are empty, say it was not measured.",
+                       "Question: %s\nSQL rows (columns %s):\n%s" % (question, cols, json.dumps(rows)))
+            ok = numbers_ok(text, cols, rows)
+            return {"text": text if ok else fmt(cols, rows), "sql": j["sql"], "rows": rows, "mode": "live", "numbers_checked": ok}
+        except Exception as e:
+            return {"text": "The assistant could not answer safely (%s)." % type(e).__name__, "mode": "live", "error": True}
+    sql, refusal = offline_sql(question, dbpath)
+    if sql is None:
+        return {"text": refusal, "mode": "offline", "refused": True}
+    if sql == "STOCK":
+        cols, rows = stock_answer(dbpath)
+        return {"text": "Persistent out-of-stock Peakfuel products as of 2026-11-14 (out in at least 3 of their last 4 sightings; the whole list, all cities and keywords, the question's filters are not applied):\n" + fmt(cols, rows),
+                "rows": rows, "mode": "offline (no API key: rule-based router)"}
+    cols, rows = run_sql(dbpath, sql)
+    return {"text": "Window: %s\n%s" % (window_of(sql), fmt(cols, rows)), "sql": sql, "rows": rows, "mode": "offline (no API key: rule-based router)"}
+=== FILE README.md ===
+# Netr take-home: Peakfuel pipeline (Part 2) and Zepto attempt (Part 1)
+
+Python 3.10+, standard library only. Nothing to install.
+
+## How to run (Part 2)
+```bash
+python quickshelf_mock.py &                      # Jai's fake platform (copy it from his folder into this directory; not included here), http://127.0.0.1:8765
+python -m peakfuel.crawl --workers 16 --rate 10  # about 12 minutes; safe to kill (Ctrl+C or kill -9) and re-run, it resumes
+python -m peakfuel.checks                        # prints the trust report (what was and was not measured)
+python -m peakfuel.web --port 8080               # the page + ask-box at http://127.0.0.1:8080
+```
+Ask-box key: it reads the model key from the environment. Set `ASK_PROVIDER` to `anthropic` (default, `ANTHROPIC_API_KEY`), `openai` (`OPENAI_API_KEY`), `groq` (`GROQ_API_KEY`), `gemini` (`GEMINI_API_KEY`) or `nvidia` (`NVIDIA_API_KEY`), and always set `ASK_MODEL` (we never guess a model id; with a key but no `ASK_MODEL` it runs offline). `ASK_BASE_URL` points any OpenAI-compatible endpoint at it. Example: `ASK_PROVIDER=groq ASK_MODEL=openai/gpt-oss-120b GROQ_API_KEY=... python tests/eval_askbox.py`. With no key it runs an offline rule-based router so everything still works, and the answer says which mode was used.
+
+Tests: `python -m unittest discover -s tests` (units), `python tests/test_resume.py` (kill -9 test, log in `tests/resume_test_log.txt`), `python tests/eval_askbox.py` (ask-box eval).
+
+## What each piece does
+1. **Crawler** (`peakfuel/crawl.py`). One search = store x keyword x day, 2,016 of them. State lives only in SQLite. Each page is saved with its result rows in one transaction, so `kill -9` leaves whole pages only. On restart it continues each unfinished search from its next missing page. Handles: 429 (waits `Retry-After`), 500/502, 5 second timeout (the mock stalls 8 s on one store), and quiet failures. A response is kept only if it proves itself: `total` present, same store/keyword/day/page we asked for, result count equals what `total` implies, positions in order, `has_next` agrees with `total`. That catches the empty-200 failures and the store that silently answers as a different store. Tested: kill -9 after 4 s, restart, the data hash equals an uninterrupted run, no duplicate rows.
+2. **Storage** (SQLite file). `searches` (job state), `pages` (raw JSON kept), `results`, `crawl_events`. Two views, `snapshots` and `top8`, are the only thing the page and the ask-box read.
+3. **Checks** (`peakfuel/checks.py`). Each search is `full`, `top8` (page 1 fine, a later page failed: top-8 numbers are valid, deeper ranks unknown) or not measured. Not measured is excluded, never zero. A search with `total` 0 is a real "no results" (Pune / matcha powder) and is listed separately. Duplicate store detection: S07 has the same coordinates and the same top results (product and sponsored flag) as S03, so it would double count Indiranagar; it is dropped once, in the views. The page refuses to show numbers if coverage is under 90% (one gate, `checks.MIN_COVERAGE`, used by the trust flag, the page and the headline day). Coverage is reported two ways: first page measured (top-8 numbers valid) and every page measured. Partial searches are listed as top-8 only, not as not measured.
+4. **The page** (`peakfuel/web.py`). One message at the top ("organic visibility is down X pts, likely causes ..."), a trust line, organic and sponsored first-screen share against the prior 7 days, a 14 day trend, where we lost ground by keyword and by store, which competitor's ads took slots and since when, and Peakfuel products that are out of stock.
+5. **Ask-box** (`peakfuel/ask.py`). The model only writes one SELECT. It runs on a read-only connection whose authorizer lets it read only `snapshots`, `top8`, `keywords` and `stores` (the first two are views over the raw tables). Raw tables, `sqlite_master`, pragmas, ATTACH and writes are blocked; `tests/test_units.py` tries each. The answer is built from the returned rows, and in live mode every number in the model's wording must appear in the rows or we show the raw rows instead. Out of scope questions (revenue, forecasts, other platforms, dates outside 1-14 Nov) are refused.
+   **How we know answers are right:** `tests/eval_askbox.py` computes the expected numbers in plain Python straight from the raw `results` table, not from the views, then compares. Offline mode: 6/6 answerable match, 4/4 refusals. **The live model path was not run: we had no model key while building, so the live eval is untested.** Run `python tests/eval_askbox.py` with your key to run it; the pass bar is 90% on answerable and 100% on refusals.
+
+## Metric definitions
+- slots = min(8, total) per search; first screen = positions 1-8.
+- organic share = Peakfuel organic slots / slots. sponsored share = Peakfuel sponsored slots / slots. Always shown separately, never added.
+- weighted share = sum(monthly_searches x share) / sum(monthly_searches) over measured searches. Stores count equally (the API gives no per-store volume).
+- "yesterday" / "this week" mean the latest measured day (14 Nov) and the 7 days ending then, not today.
+- out of stock alert = a Peakfuel product, at a store, out of stock in at least 3 of its last 4 sighting-days with the latest sighting out of stock. About 8% of rows are random one-off out-of-stock flips; one in-stock flip inside a real run does not hide it. A day the product is not listed is unknown, not "in stock". The ask-box uses the same function, so the page and the box agree.
+- competitor ads: sponsored slots per measured search now vs the prior 7 days. Missing days are not zero. Organic takeovers are not covered. `since` is the first day the rate stayed above the midpoint of the change.
+- searches with 0 results are left out of the shares (a share of nothing). Small result lists: the denominator is min(8, total), so 1 slot of 3 results reads 33%. Both are shown on the page.
+
+## Choices and why
+- Stdlib only, SQLite: it runs on Jai's machine with no installs, same as his mock, and the whole codebase is readable in about 20 minutes.
+- Trust before display: a wrong number is worse than no number, so unmeasured data is excluded and counted in plain words on the page.
+- Job state in the database, not memory: that is what makes kill-and-restart safe.
+- Reject, do not repair: quiet failures are retried, never filled in.
+
+## What we left out
+No charts library, no login on the page, no per-product price tracking (price is stored, not analysed), no revenue or sales (not in the data), no alerting, no tests of the page HTML. Part 1 has no data (see `zepto/HALF_PAGE.md`).
+
+## Running this every night for 40 stores x 150 keywords x 4 times a day
+That is 24,000 searches per run-day and up to 72,000 requests. At 1 request per second that is about 20 hours, so: a shared rate limiter with per-store budgets and one worker pool per store; Postgres instead of SQLite (many writers); a real job queue with leases instead of "all non-complete rows"; page 1 first for every search, later pages as a second pass, so the top-8 numbers are ready early; raw responses to object storage with a retention rule; coverage and "silent failure" rate as monitored metrics with alerts; a run id per crawl so 4 runs a day are separate snapshots (today the key is store x keyword x day); store de-duplication driven by a store master list, not by coordinates.
+
+## Where we disagreed with the AI
+Claude (planner and auditor; the chats are in `ai-chat-logs/`) and an AI coding agent that wrote the code.
+- Claude's first plan proposed FastAPI, httpx, Jinja2, pytest and the Anthropic SDK. We rejected it: nothing could be installed in the build environment, Jai's mock is stdlib, and a zero-install repo is simplest to run. Claude also said to "write the mock"; it is supplied.
+- Claude's first plan said never to log in. After reading the full brief it allowed an own account if needed. We used none: a login would not remove the bot check.
+- The coding agent's first out-of-stock rule looked only at top-8 slots and found nothing; its second flagged random one-day flips. We replaced both with `metrics.stock_alerts` after checking the data.
+- Claude's audit (we accepted these and fixed them): `competitor_takeover` divided by calendar days so unmeasured days looked like zero slots (now per measured search); `expected_weight` took its denominator from measured data (now the stores table); partial searches were listed as not measured and coverage read 100% (now split); Ctrl+C ran every queued search (now stops, tested); startup calls had no retry; the ask-box accepted "20 November" and answered stock from single-day noise.
+- Claude's audit points we did NOT take: counting searches with 0 results as zero visibility (M2) and using 8 instead of min(8,total) as the denominator (M12). Both are documented choices above; a keyword with no results for anyone is not Peakfuel losing.
+- Claude was unable to run any code (no network), so it audited by reading. Its verdicts on things it could not see (web page, db.py) were marked NOT AUDITED in its answer.
+
+
+Note: stock questions are answered from the same persistent-out-of-stock rule as the page, computed in code from the results table (not from the two read-only views) and returned as the whole list; the question's city, keyword and date are not applied. Out-of-scope questions (revenue, forecasts, other platforms, stock price) are refused in code before any model call. `since` in the stock list is the earliest out-of-stock sighting among the last 4, not the start of the outage.
+
+## Live ask-box result (honest)
+Run once on 1 Dec 2026 with Groq's free tier (`ASK_PROVIDER=groq ASK_MODEL=openai/gpt-oss-120b`), same 38 questions and the same plain-Python ground truth: **28/30 answerable correct, 8/8 out-of-scope refused** (log: `tests/live_eval_log.txt`). The first run, before we told the model which columns to return, scored 21/30, so the prompt matters. The two misses: "visibility for peanut butter yesterday" (the model's SQL gave 30.7% organic, ground truth 31.8%) and one single-day question that returned no rows. We did not tune further to these questions. The offline router is still 30/30 and 8/8. One model, one run, 30 questions: this is evidence, not proof.
+=== FILE tests/live_eval_log.txt ===
+Live ask-box eval, 1 Dec 2026. Provider: Groq free tier, model openai/gpt-oss-120b (ASK_PROVIDER=groq). Same 38 questions and Python ground truth as the offline run.
+Shares may come back as fractions or percents; either is accepted. Run in slices (EVAL_CACHE / EVAL_BUDGET) because the free tier rate-limits.
+PASS | how did we do on protein bar this week? | expected organic 26.8 sponsored 0.6 got [26.8, 0.6, 77.0]
+FAIL | visibility for peanut butter yesterday | expected organic 31.8 sponsored 1.1 got [30.7, 5.7, 11.0]
+PASS | visibility for muesli on 2026-11-03 | expected organic 29.5 sponsored 2.3 got [29.5, 2.3, 11.0]
+PASS | how did we do on oats this week in Pune? | expected organic 15.7 sponsored 0.4 got [15.7, 0.4, 35.0]
+PASS | how did we do on whey protein this week in Bengaluru? | expected organic 30.7 sponsored 0.6 got [30.7, 0.6, 42.0]
+PASS | how did we do on dark chocolate this week? | expected organic 24.2 sponsored 1.8 got [24.2, 1.8, 77.0]
+PASS | what was our revenue last week? | refused
+PASS | forecast our visibility for next week | refused
+PASS | how did we do on protein bar on 2026-11-20? | refused
+PASS | what is the sales conversion for protein bar | refused
+PASS | how did we do on protein bar this week? | expected organic 26.8 sponsored 0.6 got [26.8, 0.6, 77.0]
+PASS | what was our visibility for protein bar on 2026-11-09? | expected organic 28.4 sponsored 0.0 got [28.4, 0.0, 11.0]
+PASS | how did we do on peanut butter this week? | expected organic 31.2 sponsored 2.9 got [31.2, 2.9, 77.0]
+PASS | what was our visibility for peanut butter on 2026-11-09? | expected organic 31.8 sponsored 1.1 got [31.8, 1.1, 11.0]
+PASS | how did we do on oats this week? | expected organic 14.0 sponsored 1.3 got [14.0, 1.3, 77.0]
+PASS | what was our visibility for oats on 2026-11-09? | expected organic 11.4 sponsored 0.0 got [11.4, 0.0, 11.0]
+PASS | how did we do on muesli this week? | expected organic 27.9 sponsored 2.1 got [27.9, 2.1, 77.0]
+PASS | what was our visibility for muesli on 2026-11-09? | expected organic 29.5 sponsored 1.1 got [29.5, 1.1, 11.0]
+PASS | how did we do on whey protein this week? | expected organic 30.8 sponsored 1.1 got [30.8, 1.1, 77.0]
+PASS | what was our visibility for whey protein on 2026-11-09? | expected organic 33.0 sponsored 1.1 got [33.0, 1.1, 11.0]
+PASS | how did we do on dark chocolate this week? | expected organic 24.2 sponsored 1.8 got [24.2, 1.8, 77.0]
+PASS | what was our visibility for dark chocolate on 2026-11-09? | expected organic 26.1 sponsored 1.1 got [26.1, 1.1, 11.0]
+PASS | how did we do on granola this week? | expected organic 27.3 sponsored 2.3 got [27.3, 2.3, 77.0]
+FAIL | what was our visibility for granola on 2026-11-09? | expected organic 29.5 sponsored 2.3 got []
+PASS | how did we do on energy bar this week? | expected organic 32.6 sponsored 1.6 got [32.6, 1.6, 77.0]
+PASS | what was our visibility for energy bar on 2026-11-09? | expected organic 38.6 sponsored 2.3 got [38.6, 2.3, 11.0]
+PASS | how did we do on protein cookies this week? | expected organic 27.3 sponsored 2.3 got [27.3, 2.3, 77.0]
+PASS | what was our visibility for protein cookies on 2026-11-09? | expected organic 30.7 sponsored 0.0 got [30.7, 0.0, 11.0]
+PASS | how did we do on trail mix this week? | expected organic 30.4 sponsored 2.1 got [30.4, 2.1, 77.0]
+PASS | what was our visibility for trail mix on 2026-11-09? | expected organic 28.4 sponsored 3.4 got [28.4, 3.4, 11.0]
+PASS | how did we do on protein shake this week? | expected organic 39.1 sponsored 2.1 got [39.1, 2.1, 77.0]
+PASS | what was our visibility for protein shake on 2026-11-09? | expected organic 39.8 sponsored 4.5 got [39.8, 4.5, 11.0]
+PASS | how did we do on matcha powder this week? | expected organic 0.0 sponsored 0.0 got [0.0, 0.0, 42.0]
+PASS | what was our visibility for matcha powder on 2026-11-09? | expected organic 0.0 sponsored 0.0 got [0.0, 0.0, 6.0]
+PASS | how did we do on protein bar on 20 November? | refused
+PASS | visibility for oats in March | refused
+PASS | what will our share be next month? | refused
+PASS | compare our prices with Blinkit | refused
+answerable 28/30, refusals 8/8
+=== metrics.competitor_takeover (changed) ===
+def competitor_takeover(con, day, base_days, min_gain=0.8):
+    """Competitor ADS that gained the most top-8 slots per measured snapshot in a city x keyword vs baseline.
+    Rates, not raw counts, so missing days are not read as zero. since = first day the rate stayed above the baseline by
+    half the gain. (Sponsored slots only: organic takeovers are not covered, see README.)"""
+    if not base_days:
+        return []
+    ph = ",".join("?" * len(base_days))
+    now_n = {(r[0], r[1]): r[2] for r in con.execute("SELECT city, keyword, count(*) FROM snapshots WHERE day=? AND total>0 GROUP BY 1,2", (day,))}
+    base_n = {(r[0], r[1]): r[2] for r in con.execute("SELECT city, keyword, count(*) FROM snapshots WHERE day IN (%s) AND total>0 GROUP BY 1,2" % ph, list(base_days))}
+    rows = con.execute("""SELECT brand, city, keyword,
+        sum(CASE WHEN day=? AND sponsored=1 THEN 1 ELSE 0 END) AS now_c,
+        sum(CASE WHEN day IN (%s) AND sponsored=1 THEN 1 ELSE 0 END) AS base_c
+      FROM top8 WHERE brand!=? GROUP BY brand, city, keyword""" % ph, [day] + list(base_days) + [BRAND]).fetchall()
+    out = []
+    for r in rows:
+        k = (r["city"], r["keyword"])
+        if not now_n.get(k) or not base_n.get(k):
+            continue
+        now_r, base_r = r["now_c"] / now_n[k], r["base_c"] / base_n[k]
+        if now_r - base_r < min_gain:
+            continue
+        perday = con.execute("""SELECT t.day, sum(t.sponsored=1) * 1.0 / (SELECT count(*) FROM snapshots s WHERE s.city=? AND s.keyword=? AND s.day=t.day AND s.total>0)
+                                FROM top8 t WHERE t.brand=? AND t.city=? AND t.keyword=? GROUP BY t.day ORDER BY t.day""",
+                             (r["city"], r["keyword"], r["brand"], r["city"], r["keyword"])).fetchall()
+        thr = base_r + (now_r - base_r) / 2
+        since = None
+        have = dict(perday)   # a measured day with no ads from this brand is 0, not skipped
+        mdays = [x[0] for x in con.execute("SELECT DISTINCT day FROM snapshots WHERE city=? AND keyword=? AND total>0 ORDER BY day", (r["city"], r["keyword"]))]
+        perday = [(d_, have.get(d_) or 0.0) for d_ in mdays]
+        for d_, v in reversed(perday):
+            if v is not None and v >= thr:
+                since = d_
+            else:
+                break
+        out.append({"brand": r["brand"], "city": r["city"], "keyword": r["keyword"], "ad_slots_per_search_now": round(now_r, 2),
+                    "ad_slots_per_search_normal": round(base_r, 2), "since": since, "gain": now_r - base_r})
+    return sorted(out, key=lambda x: -x["gain"])[:5]
+
+
+def stock_alerts(con, day, window=4, min_out=3, max_gap_days=3):
+=== crawl.py filter change ===
+15:TIMEOUT = 5          # the mock has 8 second stalls; do not wait for them
+215:        cond, args = [], []
+217:            cond.append("day=?"); args.append(day)
+220:            cond.append("store_id IN (%s)" % ",".join("?" * len(st))); args += st
+221:        cond.append("status!='complete'")
+223:            cond.append("attempts<?"); args.append(MAX_ATTEMPTS)
+224:        todo = con.execute("SELECT store_id,keyword,day FROM searches WHERE " + " AND ".join(cond) + " ORDER BY day,store_id,keyword", args).fetchall()
+251:    ap.add_argument("--rate", type=float, default=8.0, help="max requests per second")
+
+### Claude responded
+Claude responded: Re-audit 3: final code and live run
+Weighing the README's honesty against the eval's tuning
+
+Weighing the README's honesty against the eval's tuning
+Re-audit 3: final code and live run
+
+Summary: The code is in better shape. N1, N10, and the refusal ordering are fixed. The live result is real, but the README reports it with three gaps. The eval has a duplicate question, the prompt was tuned on the same set, and one miss is hidden. Before you send, fix the eval reporting, add live-path guards for dates and stock filters, and make the coverage gate use one number.
+
+1. Status of N1 to N12 and the other open items
+ID	Status	Evidence
+N1	FIXED, with one new gap	competitor_takeover builds mdays from every measured day and fills absent days with 0. New gap: mdays has no day<=? cap, so an earlier-day query uses later data (B2).
+N2	STILL OPEN	checks counts zero-result searches as measured. metrics.daily and headline weight by volume and drop total=0. The same gate applies to two different numbers.
+N3	PARTLY	Refusals run in code before the model, and “stock price” is back in OUT_OF_SCOPE. The stock answer says it ignores filters, which is honest, but it still answers a filtered question with the whole list. The date check is still model-only in live mode (B1).
+N4	PARTLY	README now says ASK_MODEL is required, and documents the stock path. Still wrong: item 2 says “Two views ... are the only thing the page and the ask-box read,” which is false. The offline label still says “no API key” even when a key is set and ASK_MODEL is missing.
+N5	PARTLY	The README note explains since. The code still calls the field since, and the output column is still out_since. Documented, not renamed.
+N6	CLAIMED, not in pack	crawl.py’s validate is not in this bundle. Cannot verify.
+N7	STILL OPEN	date_problem is unchanged. “2026-12” alone passes, “the 15th” passes, and “it may be” triggers “No data for that date”.
+N8	STILL OPEN	k in ql is still a substring match. offline_sql still opens a plain sqlite3.connect and never closes it. An apostrophe in a keyword still breaks the SQL.
+N9	STILL OPEN	expected_weight still depends on the active_stores view, which exists only after build_views() runs.
+N10	FIXED	The cond list and args are built in matching order: day, store, status, attempts. The filter values are bound as parameters.
+N11	STILL OPEN	You listed it as not fixed.
+N12	PARTLY	Out-of-scope regexes run before the model. Date refusal and stock-filter handling are not guarded in code in live mode (B1).
+M5	STILL OPEN	numbers_ok is unchanged. The whitelist of 2026, 11, 14, 8, 1, 7 is still there.
+M13	STILL OPEN	Not changed, per your list.
+2. Is the live result reported honestly?
+
+Mostly honest on the headline. The README gives the first-run score (21/30), says the prompt changed, and calls 28/30 “evidence, not proof.” Those are good. The gaps:
+
+Tuning is not disclosed as tuning. You changed the prompt after seeing misses on these 38 questions, then re-ran the same 38. The 28/30 is a dev-set score, not a held-out score. “We did not tune further to these questions” is true only after the one change, and it hides that the change was made using these questions.
+Duplicate question. “how did we do on protein bar this week?” appears twice in the log, on lines 1 and 11, and both pass. That makes 30 answerable lines but only 29 distinct questions. Counted distinctly, the result is 27/29, not 28/30.
+Hidden miss. The README says peanut butter yesterday returned “30.7% organic, ground truth 31.8%.” The log also shows sponsored 5.7 against 1.1. That is a larger error, and it is not mentioned.
+Granola is a wrong negative. The README calls it “one single-day question that returned no rows.” The answer was “not measured,” but the ground truth is 29.5 with measured data. That is a false claim of no data, which is worse than a wrong number.
+Cache and repeatability. The log mentions EVAL_CACHE and slices. Show that the cache was off for the 28/30 run. Also, one sample at temperature 0 on a reasoning model is not repeatability.
+Coverage of the claim. The answerable set is almost entirely the visibility template. There are no live tests of sponsored or competitor questions, stock questions, or “which keywords lost ground.” “Show us how you know answers are right” is answered for one template only.
+Tolerance is unstated. The checker accepts a fraction or a percent. The tolerance is not written down. Say what it is.
+
+Does the prompt change count as tuning? Yes. Telling the model which columns to return is a fair product fix. It is not evidence about generalisation, because it was made after seeing the failures on the same set. The offline 30/30 and 8/8 have the same problem. The router was written around these questions. Both results should be labelled as dev-set scores.
+
+3. New bugs in the changed code
+
+B1 (high). Live path has no date guard in code. The live stock shortcut runs before any date check. “What is out of stock on 20 November?” returns the 14 Nov list with no refusal. “how did we do on protein bar on 20 November?” reaches the model, and only the model refuses it. Fix: run date_problem before the model in live mode too.
+
+B2 (medium). Competitor since ignores the requested day. mdays has no day<=?. Asking for an earlier day can extend the streak using later data. Fix: AND day<=?.
+
+B3 (medium). The eval set is inflated. The duplicate pair is counted twice. Distinct result: 27/29, as above.
+
+B4 (medium). The eval checker has no stated tolerance. It accepts fractions or percents. Unknown tolerance, and a checker that accepts two units can pass a unit error. State the rule. Fix the number from the peanut butter miss, which shows a sponsored value 5× off.
+
+B5 (medium). A measured day reported as unmeasured. The granola answer returned empty rows, and the model reported no data. Check the generated SQL for that question and add a regression test.
+
+B6 (medium). Stock answers ignore the question. The answer discloses it, but the user still gets the wrong list. Either apply keyword, city, and date filters, or refuse filtered stock questions with a clear message.
+
+B7 (low-medium). Blocking retries in a web request. llm() can retry six times with up to 60 s sleeps, plus a 60 s timeout per attempt. That can hold a request for minutes. Also, float(e.headers.get("retry-after")) raises ValueError when the header is an HTTP date, which surfaces as a generic error.
+
+B8 (low). Unknown ASK_PROVIDER fails open to the wrong branch. A typo such as grok falls to the Anthropic branch. have_key checks the OpenAI variable, so the box runs and then fails with KeyError. Make an unknown provider fail closed with a clear message.
+
+B9 (low). Stock routing precedes visibility routing offline. “visibility for protein bar, stock included” returns the stock list.
+
+B10 (low). Leaked connection. stock_answer opens a writable connection and never closes it.
+
+4. What a reviewer will punish most
+Eval integrity. The brief asks for evidence, and the evidence has a duplicate, a tuned prompt, a hidden miss, and one template. This is the most likely point of criticism.
+Live answers that do not respect the rules. Date refusal is model-only. Stock answers ignore filters.
+Two coverage numbers on one gate. The brief’s core rule is “never show unmeasured as zero.” A reviewer comparing the trust line with the page will see two different numbers.
+README still contradicts the code. Item 2 says the views are the only thing read. The offline label is wrong.
+Fixes that are not visible. N6, N11, and M13 cannot be checked from the pack. Reviewers will look for them.
+Operational fragility. Blocking retries and a single reasoning-model run.
+M5 whitelist. Known and unfixed.
+5. The three fixes that matter most before sending
+Rebuild the eval reporting. Remove the duplicate. Write about 15 new questions covering sponsored, competitor, stock, out-of-window dates, and missing keywords. Write their ground truth before running. Run once live with the cache off. Report that score as the held-out result. Report the dev result as 27/29 distinct, with the peanut butter sponsored miss and the granola wrong negative. Write the checker tolerance into the README.
+Guard live mode in code. Run date_problem before the model. For stock questions, apply the filters or refuse them. Change the offline label so it says when ASK_MODEL is missing.
+Use one coverage definition. Pick one, use it in checks, metrics.headline, and the page, and state it in the README. If time is short, label both numbers on the page and state in the README which one the gate uses.
+
+Small items with real payoff: cap mdays at day, rename out_since to match the README, and fix README item 2.
+
+
+### You said (test fixture question)
+NEW QUESTION (Part 1 test fixture). Real Zepto is behind an AWS WAF bot challenge, so our Zepto crawler (zepto/crawl.py) has only ever been run against the challenge page. The user suggests we write a SMALL FAKE Zepto-like server as a local test fixture, to prove that our crawler, parser and CSV writer work (the 11 CSV columns: locality, keyword, position, product, brand, sponsored yes/no, price, in stock, units available, store_id, crawled_at). It would live under tests/, be clearly labelled as a fixture, never be presented as Zepto data, and its output would never go in the real Part 1 CSV (which stays headers-only). It would be mentioned in the README and the half-page. Give me an honest, strict view: (1) is it worth building or does it look like faking Part 1; (2) what exactly should it simulate (address/location setting, search JSON shape, sponsored flag, stock/units, 429s, a bot challenge response) given that we do NOT know Zepto's real endpoints or JSON shape, so the parser would be written against our own invented shape; (3) how the crawler is tested against it (resume, retries, challenge stop, CSV validation) and what that does and does not prove; (4) the exact labelling rules so a reviewer can never mistake fixture output for Zepto data, including filenames, CSV location and headers; (5) what to say in the half-page; (6) smallest scope. Keep it short.
+
+### Claude responded
+Claude responded: Verdict: Build a small version, but do not build a fake Zepto.
+Setting fixture output paths and labels
+
+Setting fixture output paths and labels
+
+Verdict: Build a small version, but do not build a fake Zepto. The useful part is testing failure handling and the CSV writer. A fake shape cannot tell you anything about Zepto, and a reviewer will read it as a stand-in for missing Part 1 data unless it is labelled hard.
+
+1. Is it worth building, or is it faking Part 1?
+It is not faking Part 1 if it is labelled, its output never reaches the real CSV, and the half-page says what it does not prove.
+It is faking Part 1 if it is named or styled after Zepto, copies Zepto’s domain or page layout, or its rows could be mistaken for real data. Do not do any of those. The fixture must be a neutral local service with invented names.
+The parser test is circular. You would be testing your parser against a shape you invented. Skip that part.
+The most valuable test uses real data. The one real observation you have is the WAF challenge response (HTTP 202, x-amzn-waf-action: challenge, empty body). Test the stop logic against exactly those observed headers.
+2. What to simulate (minimum)
+
+Keep it to what the crawler’s failure paths need:
+
+Challenge: respond with 202, the observed x-amzn-waf-action: challenge header, and an empty body. The crawler must stop, write zero rows, and exit non-zero.
+429: one 429 with Retry-After: 2, then 200. Check the crawler waits at least 2 seconds and retries.
+Store mismatch: the response names a different store_id from the one requested. The row must not be written, and the search must be marked not measured.
+Empty result: a valid response with zero results. This is a real zero, not a failure.
+Timeout: one slow response. The crawler must retry, not hang.
+
+Do not simulate: login, session cookies beyond a location cookie, challenge solving, or the real endpoint names or JSON shape. Name every endpoint /fixture/... so nothing can be read as Zepto’s.
+
+Location setting: keep a single POST /fixture/location that sets a store_id. The test is that the crawler records the store_id per row and marks rows not measured if the location fails. Do not invent a real-looking address-to-store lookup.
+
+Units and stock: make units_available null in the fixture. The CSV must write a blank cell, never 0.
+
+3. What the tests prove, and what they do not
+
+The tests can check:
+
+The CSV has exactly the 11 columns in the brief’s order.
+Unknown values are blank, not 0 or “no”.
+crawled_at is UTC in ISO format with a Z.
+Positions run 1..n with no gaps.
+The challenge response stops the run with no rows written.
+429 waits for Retry-After and then retries.
+A store mismatch is rejected.
+A kill and restart gives the same CSV as an uninterrupted run.
+
+The tests cannot show:
+
+That Zepto’s endpoints exist or respond the way we assumed.
+That the real JSON parses.
+That the location setting works on the real site.
+That Zepto’s real rate limits or challenge rules match the fixture.
+That the crawler is allowed to run against Zepto under its terms.
+That any real Zepto data is correct.
+
+Say all of this in the README, in one sentence.
+
+Smallest version that gives most of the value: no server for most tests. Feed the crawler’s validation and CSV writer hand-built rows, and feed the challenge test the real observed headers. Use a local http.server only for the 429, timeout, and challenge HTTP loop. That is about 120 lines and six tests.
+
+4. Labelling rules (all of them)
+Location: tests/fixture_zepto_like/ only. Not under zepto/.
+Name: FIXTURE_NOT_ZEPTO in the server, its banner, and its module docstring. Do not use the words Zepto, Blinkit, or any real domain in the fixture’s code or responses.
+Responses: every JSON body carries "fixture": true and "source": "fixture". Products are named like “FIXTURE protein bar A”. Store ids are FX-....
+Output: fixture runs write only to a temp directory. Nothing is written to zepto/zepto_results.csv, and no fixture CSV is committed.
+Guard in the crawler: refuse to write to the real output path when --base points at localhost. A fixture run must name its own output path.
+Headers: same 11 columns as the real CSV, unchanged. Do not add a source column to the real file. The separation is by location and guard, not by a column.
+.gitignore: add tests/out/.
+Test output: the test prints “FIXTURE RUN, NOT ZEPTO DATA” before it passes.
+5. What to say in the half-page
+
+One short paragraph, roughly:
+
+We wrote a local test fixture (tests/fixture_zepto_like/) with an invented response format. It checks that our crawler stops on a bot challenge, retries rate limits, rejects mismatched stores, and writes the CSV with the right columns. It does not show that Zepto’s endpoints or data format work as we assumed. No fixture output is in zepto_results.csv. Real Part 1 result: no data, because the challenge stopped us before any search response.
+
+The half-page must say the fixture does not prove the real flow works.
+
+6. Smallest scope and priority
+Do it after the Part 2 fixes (eval, live guards, coverage). Those matter more to the brief than Part 1 plumbing.
+Scope: about 120 lines, six tests, roughly 2 to 3 hours.
+Cut: any JSON parsing test, any real-looking names, any multi-endpoint session logic.
+
