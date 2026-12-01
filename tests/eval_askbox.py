@@ -62,17 +62,32 @@ def check(q, exp):
         return r.get("refused", False), "refused" if r.get("refused") else "ANSWERED: " + r["text"][:80]
     rows = r.get("rows") or []
     flat = [float(v) for row in rows for v in row if isinstance(v, (int, float))]
-    ok = any(abs(f - exp[0]) < 0.11 for f in flat) and any(abs(f - exp[1]) < 0.11 for f in flat)
+    # a live model may return a share as a fraction (0.2679) or a percent (26.8): accept either, nothing looser
+    pools = [flat, [f * 100 for f in flat]]
+    ok = any(any(abs(f - exp[0]) < 0.11 for f in pl) and any(abs(f - exp[1]) < 0.11 for f in pl) for pl in pools)
     return ok, "expected organic %s sponsored %s got %s" % (exp[0], exp[1], flat[:3])
 
 
 if __name__ == "__main__":
+    # EVAL_CACHE=file keeps finished questions so a rate-limited live run can be continued; EVAL_BUDGET=seconds per invocation
+    import json, time
+    cache_f, budget, t0 = os.environ.get("EVAL_CACHE"), float(os.environ.get("EVAL_BUDGET", "1e9")), time.time()
+    cache = json.load(open(cache_f)) if cache_f and os.path.exists(cache_f) else {}
     ans = ref = ans_ok = ref_ok = 0
     for c in CASES:
         q, exp = c[0], c[1:]
-        ok, note = check(q, exp)
+        if q not in cache:
+            if time.time() - t0 > budget:
+                print("budget used; run again to continue (%d/%d done)" % (len(cache), len(CASES))); sys.exit(2)
+            try:
+                ok, note = check(q, exp)
+            except Exception as e:
+                ok, note = False, "ERROR %s" % type(e).__name__
+            cache[q] = [ok, note]
+            if cache_f: json.dump(cache, open(cache_f, "w"))
+        ok, note = cache[q]
         if exp: ans += 1; ans_ok += ok
         else: ref += 1; ref_ok += ok
-        print("PASS" if ok else "FAIL", "|", q, "|", note)
+        print("PASS" if ok else "FAIL", "|", q, "|", note, flush=True)
     print("answerable %d/%d, refusals %d/%d" % (ans_ok, ans, ref_ok, ref))
     sys.exit(0 if ans_ok >= 0.9 * ans and ref_ok == ref else 1)
