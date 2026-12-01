@@ -1,0 +1,14 @@
+A: uninterrupted
+  finished {'complete': 36} stats={'requests': 109, '429': 0, 'retries': 5, 'bad': 5}
+B: killed three times (2s, 3s, 5s), then restarted
+  SIGKILLed after 2s
+  SIGKILLed after 3s
+  SIGKILLed after 5s
+  after kill: (hash, rows, complete searches, duplicate rows) = ('c87d2f35ddbf6c9c', 504, 24, 0)
+  restart:
+  finished {'complete': 12} stats={'requests': 35, '429': 0, 'retries': 2, 'bad': 2}
+A ('cbe78cbf66161db1', 720, 36, 0)
+B ('cbe78cbf66161db1', 720, 36, 0)
+C: Ctrl+C (SIGINT) stops promptly and keeps progress
+  exited 2.6s after Ctrl+C; saved complete searches: 16
+PASS: resumed run equals uninterrupted run, no duplicates
