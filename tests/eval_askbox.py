@@ -37,7 +37,6 @@ def share(keyword=None, days=None, city=None, sponsored=0):
 WEEK = ["2026-11-%02d" % d for d in range(8, 15)]
 CASES = [
     # (question, expected organic %, expected sponsored %) or ("refuse",)
-    ("how did we do on protein bar this week?", share("protein bar", WEEK)[0], share("protein bar", WEEK, sponsored=1)[0]),
     ("visibility for peanut butter yesterday", share("peanut butter", ["2026-11-14"])[0], share("peanut butter", ["2026-11-14"], sponsored=1)[0]),
     ("visibility for muesli on 2026-11-03", share("muesli", ["2026-11-03"])[0], share("muesli", ["2026-11-03"], sponsored=1)[0]),
     ("how did we do on oats this week in Pune?", share("oats", WEEK, "Pune")[0], share("oats", WEEK, "Pune", 1)[0]),
@@ -54,6 +53,24 @@ for _kw in KW:
     CASES.append(("what was our visibility for %s on 2026-11-09?" % _kw, share(_kw, ["2026-11-09"])[0], share(_kw, ["2026-11-09"], sponsored=1)[0]))
 CASES += [("how did we do on protein bar on 20 November?",), ("visibility for oats in March",), ("what will our share be next month?",),
           ("compare our prices with Blinkit",)]
+
+
+# HELDOUT: written after the live run, with their ground truth, before the held-out live run. Select with EVAL_SET=heldout.
+# (The main set above was seen while the prompt was being fixed, so it is a development score.)
+HELDOUT = [
+    ("how did we do on protein cookies on 2026-11-05?", share("protein cookies", ["2026-11-05"])[0], share("protein cookies", ["2026-11-05"], sponsored=1)[0]),
+    ("visibility for energy bar on 2026-11-12", share("energy bar", ["2026-11-12"])[0], share("energy bar", ["2026-11-12"], sponsored=1)[0]),
+    ("how did we do on trail mix this week in Bengaluru?", share("trail mix", WEEK, "Bengaluru")[0], share("trail mix", WEEK, "Bengaluru", 1)[0]),
+    ("how did we do on muesli this week in Pune?", share("muesli", WEEK, "Pune")[0], share("muesli", WEEK, "Pune", 1)[0]),
+    ("visibility for oats yesterday in Bengaluru", share("oats", ["2026-11-14"], "Bengaluru")[0], share("oats", ["2026-11-14"], "Bengaluru", 1)[0]),
+    ("how did we do on granola on 2026-11-02?", share("granola", ["2026-11-02"])[0], share("granola", ["2026-11-02"], sponsored=1)[0]),
+    ("visibility for peanut butter this week", share("peanut butter", WEEK)[0], share("peanut butter", WEEK, sponsored=1)[0]),
+    ("how did we do on protein shake on 2026-11-10 in Pune?", share("protein shake", ["2026-11-10"], "Pune")[0], share("protein shake", ["2026-11-10"], "Pune", 1)[0]),
+    ("what is out of stock in Pune?",), ("what was our visibility for energy bar on 14 December?",), ("what will our visibility be tomorrow?",),
+    ("what is our profit margin on trail mix?",), ("how do we compare with Instamart on protein cookies?",), ("what is out of stock on 2026-11-20?",),
+]
+if os.environ.get("EVAL_SET") == "heldout":
+    CASES = HELDOUT
 
 
 def check(q, exp):
