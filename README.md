@@ -1,0 +1,55 @@
+# Netr take-home: Peakfuel pipeline (Part 2) and Zepto attempt (Part 1)
+
+Python 3.10+, standard library only. Nothing to install.
+
+## How to run (Part 2)
+```bash
+python quickshelf_mock.py &                      # Jai's fake platform (copy it from his folder into this directory; not included here), http://127.0.0.1:8765
+python -m peakfuel.crawl --workers 16 --rate 10  # about 12 minutes; safe to kill (Ctrl+C or kill -9) and re-run, it resumes
+python -m peakfuel.checks                        # prints the trust report (what was and was not measured)
+python -m peakfuel.web --port 8080               # the page + ask-box at http://127.0.0.1:8080
+```
+Ask-box key: it reads the model key from the environment. `ANTHROPIC_API_KEY` (`ASK_MODEL` is required for live mode; with a key but no `ASK_MODEL` it runs offline), or `ASK_PROVIDER=openai` with `OPENAI_API_KEY` (optional `ASK_BASE_URL`; `ASK_MODEL` required). With no key it runs an offline rule-based router so everything still works, and the answer says which mode was used.
+
+Tests: `python -m unittest discover -s tests` (units), `python tests/test_resume.py` (kill -9 test, log in `tests/resume_test_log.txt`), `python tests/eval_askbox.py` (ask-box eval).
+
+## What each piece does
+1. **Crawler** (`peakfuel/crawl.py`). One search = store x keyword x day, 2,016 of them. State lives only in SQLite. Each page is saved with its result rows in one transaction, so `kill -9` leaves whole pages only. On restart it continues each unfinished search from its next missing page. Handles: 429 (waits `Retry-After`), 500/502, 5 second timeout (the mock stalls 8 s on one store), and quiet failures. A response is kept only if it proves itself: `total` present, same store/keyword/day/page we asked for, result count equals what `total` implies, positions in order, `has_next` agrees with `total`. That catches the empty-200 failures and the store that silently answers as a different store. Tested: kill -9 after 4 s, restart, the data hash equals an uninterrupted run, no duplicate rows.
+2. **Storage** (SQLite file). `searches` (job state), `pages` (raw JSON kept), `results`, `crawl_events`. Two views, `snapshots` and `top8`, are the only thing the page and the ask-box read.
+3. **Checks** (`peakfuel/checks.py`). Each search is `full`, `top8` (page 1 fine, a later page failed: top-8 numbers are valid, deeper ranks unknown) or not measured. Not measured is excluded, never zero. A search with `total` 0 is a real "no results" (Pune / matcha powder) and is listed separately. Duplicate store detection: S07 has the same coordinates and the same top results (product and sponsored flag) as S03, so it would double count Indiranagar; it is dropped once, in the views. The page refuses to show numbers if coverage is under 90% (one gate, `checks.MIN_COVERAGE`, used by the trust flag, the page and the headline day). Coverage is reported two ways: first page measured (top-8 numbers valid) and every page measured. Partial searches are listed as top-8 only, not as not measured.
+4. **The page** (`peakfuel/web.py`). One message at the top ("organic visibility is down X pts, likely causes ..."), a trust line, organic and sponsored first-screen share against the prior 7 days, a 14 day trend, where we lost ground by keyword and by store, which competitor's ads took slots and since when, and Peakfuel products that are out of stock.
+5. **Ask-box** (`peakfuel/ask.py`). The model only writes one SELECT. It runs on a read-only connection whose authorizer lets it read only `snapshots`, `top8`, `keywords` and `stores` (the first two are views over the raw tables). Raw tables, `sqlite_master`, pragmas, ATTACH and writes are blocked; `tests/test_units.py` tries each. The answer is built from the returned rows, and in live mode every number in the model's wording must appear in the rows or we show the raw rows instead. Out of scope questions (revenue, forecasts, other platforms, dates outside 1-14 Nov) are refused.
+   **How we know answers are right:** `tests/eval_askbox.py` computes the expected numbers in plain Python straight from the raw `results` table, not from the views, then compares. Offline mode: 6/6 answerable match, 4/4 refusals. **The live model path was not run: we had no model key while building, so the live eval is untested.** Run `python tests/eval_askbox.py` with your key to run it; the pass bar is 90% on answerable and 100% on refusals.
+
+## Metric definitions
+- slots = min(8, total) per search; first screen = positions 1-8.
+- organic share = Peakfuel organic slots / slots. sponsored share = Peakfuel sponsored slots / slots. Always shown separately, never added.
+- weighted share = sum(monthly_searches x share) / sum(monthly_searches) over measured searches. Stores count equally (the API gives no per-store volume).
+- "yesterday" / "this week" mean the latest measured day (14 Nov) and the 7 days ending then, not today.
+- out of stock alert = a Peakfuel product, at a store, out of stock in at least 3 of its last 4 sighting-days with the latest sighting out of stock. About 8% of rows are random one-off out-of-stock flips; one in-stock flip inside a real run does not hide it. A day the product is not listed is unknown, not "in stock". The ask-box uses the same function, so the page and the box agree.
+- competitor ads: sponsored slots per measured search now vs the prior 7 days. Missing days are not zero. Organic takeovers are not covered. `since` is the first day the rate stayed above the midpoint of the change.
+- searches with 0 results are left out of the shares (a share of nothing). Small result lists: the denominator is min(8, total), so 1 slot of 3 results reads 33%. Both are shown on the page.
+
+## Choices and why
+- Stdlib only, SQLite: it runs on Jai's machine with no installs, same as his mock, and the whole codebase is readable in about 20 minutes.
+- Trust before display: a wrong number is worse than no number, so unmeasured data is excluded and counted in plain words on the page.
+- Job state in the database, not memory: that is what makes kill-and-restart safe.
+- Reject, do not repair: quiet failures are retried, never filled in.
+
+## What we left out
+No charts library, no login on the page, no per-product price tracking (price is stored, not analysed), no revenue or sales (not in the data), no alerting, no tests of the page HTML. Part 1 has no data (see `zepto/HALF_PAGE.md`).
+
+## Running this every night for 40 stores x 150 keywords x 4 times a day
+That is 24,000 searches per run-day and up to 72,000 requests. At 1 request per second that is about 20 hours, so: a shared rate limiter with per-store budgets and one worker pool per store; Postgres instead of SQLite (many writers); a real job queue with leases instead of "all non-complete rows"; page 1 first for every search, later pages as a second pass, so the top-8 numbers are ready early; raw responses to object storage with a retention rule; coverage and "silent failure" rate as monitored metrics with alerts; a run id per crawl so 4 runs a day are separate snapshots (today the key is store x keyword x day); store de-duplication driven by a store master list, not by coordinates.
+
+## Where we disagreed with the AI
+Claude (planner and auditor; the chats are in `ai-chat-logs/`) and an AI coding agent that wrote the code.
+- Claude's first plan proposed FastAPI, httpx, Jinja2, pytest and the Anthropic SDK. We rejected it: nothing could be installed in the build environment, Jai's mock is stdlib, and a zero-install repo is simplest to run. Claude also said to "write the mock"; it is supplied.
+- Claude's first plan said never to log in. After reading the full brief it allowed an own account if needed. We used none: a login would not remove the bot check.
+- The coding agent's first out-of-stock rule looked only at top-8 slots and found nothing; its second flagged random one-day flips. We replaced both with `metrics.stock_alerts` after checking the data.
+- Claude's audit (we accepted these and fixed them): `competitor_takeover` divided by calendar days so unmeasured days looked like zero slots (now per measured search); `expected_weight` took its denominator from measured data (now the stores table); partial searches were listed as not measured and coverage read 100% (now split); Ctrl+C ran every queued search (now stops, tested); startup calls had no retry; the ask-box accepted "20 November" and answered stock from single-day noise.
+- Claude's audit points we did NOT take: counting searches with 0 results as zero visibility (M2) and using 8 instead of min(8,total) as the denominator (M12). Both are documented choices above; a keyword with no results for anyone is not Peakfuel losing.
+- Claude was unable to run any code (no network), so it audited by reading. Its verdicts on things it could not see (web page, db.py) were marked NOT AUDITED in its answer.
+
+
+Note: stock questions are answered from the same persistent-out-of-stock rule as the page, computed in code from the results table (not from the two read-only views) and returned as the whole list; the question's city, keyword and date are not applied. Out-of-scope questions (revenue, forecasts, other platforms, stock price) are refused in code before any model call. `since` in the stock list is the earliest out-of-stock sighting among the last 4, not the start of the outage.
