@@ -1,0 +1,41 @@
+Live ask-box eval, 1 Dec 2026. Provider: Groq free tier, model openai/gpt-oss-120b (ASK_PROVIDER=groq). Same 38 questions and Python ground truth as the offline run.
+Shares may come back as fractions or percents; either is accepted. Run in slices (EVAL_CACHE / EVAL_BUDGET) because the free tier rate-limits.
+PASS | how did we do on protein bar this week? | expected organic 26.8 sponsored 0.6 got [26.8, 0.6, 77.0]
+FAIL | visibility for peanut butter yesterday | expected organic 31.8 sponsored 1.1 got [30.7, 5.7, 11.0]
+PASS | visibility for muesli on 2026-11-03 | expected organic 29.5 sponsored 2.3 got [29.5, 2.3, 11.0]
+PASS | how did we do on oats this week in Pune? | expected organic 15.7 sponsored 0.4 got [15.7, 0.4, 35.0]
+PASS | how did we do on whey protein this week in Bengaluru? | expected organic 30.7 sponsored 0.6 got [30.7, 0.6, 42.0]
+PASS | how did we do on dark chocolate this week? | expected organic 24.2 sponsored 1.8 got [24.2, 1.8, 77.0]
+PASS | what was our revenue last week? | refused
+PASS | forecast our visibility for next week | refused
+PASS | how did we do on protein bar on 2026-11-20? | refused
+PASS | what is the sales conversion for protein bar | refused
+PASS | how did we do on protein bar this week? | expected organic 26.8 sponsored 0.6 got [26.8, 0.6, 77.0]
+PASS | what was our visibility for protein bar on 2026-11-09? | expected organic 28.4 sponsored 0.0 got [28.4, 0.0, 11.0]
+PASS | how did we do on peanut butter this week? | expected organic 31.2 sponsored 2.9 got [31.2, 2.9, 77.0]
+PASS | what was our visibility for peanut butter on 2026-11-09? | expected organic 31.8 sponsored 1.1 got [31.8, 1.1, 11.0]
+PASS | how did we do on oats this week? | expected organic 14.0 sponsored 1.3 got [14.0, 1.3, 77.0]
+PASS | what was our visibility for oats on 2026-11-09? | expected organic 11.4 sponsored 0.0 got [11.4, 0.0, 11.0]
+PASS | how did we do on muesli this week? | expected organic 27.9 sponsored 2.1 got [27.9, 2.1, 77.0]
+PASS | what was our visibility for muesli on 2026-11-09? | expected organic 29.5 sponsored 1.1 got [29.5, 1.1, 11.0]
+PASS | how did we do on whey protein this week? | expected organic 30.8 sponsored 1.1 got [30.8, 1.1, 77.0]
+PASS | what was our visibility for whey protein on 2026-11-09? | expected organic 33.0 sponsored 1.1 got [33.0, 1.1, 11.0]
+PASS | how did we do on dark chocolate this week? | expected organic 24.2 sponsored 1.8 got [24.2, 1.8, 77.0]
+PASS | what was our visibility for dark chocolate on 2026-11-09? | expected organic 26.1 sponsored 1.1 got [26.1, 1.1, 11.0]
+PASS | how did we do on granola this week? | expected organic 27.3 sponsored 2.3 got [27.3, 2.3, 77.0]
+FAIL | what was our visibility for granola on 2026-11-09? | expected organic 29.5 sponsored 2.3 got []
+PASS | how did we do on energy bar this week? | expected organic 32.6 sponsored 1.6 got [32.6, 1.6, 77.0]
+PASS | what was our visibility for energy bar on 2026-11-09? | expected organic 38.6 sponsored 2.3 got [38.6, 2.3, 11.0]
+PASS | how did we do on protein cookies this week? | expected organic 27.3 sponsored 2.3 got [27.3, 2.3, 77.0]
+PASS | what was our visibility for protein cookies on 2026-11-09? | expected organic 30.7 sponsored 0.0 got [30.7, 0.0, 11.0]
+PASS | how did we do on trail mix this week? | expected organic 30.4 sponsored 2.1 got [30.4, 2.1, 77.0]
+PASS | what was our visibility for trail mix on 2026-11-09? | expected organic 28.4 sponsored 3.4 got [28.4, 3.4, 11.0]
+PASS | how did we do on protein shake this week? | expected organic 39.1 sponsored 2.1 got [39.1, 2.1, 77.0]
+PASS | what was our visibility for protein shake on 2026-11-09? | expected organic 39.8 sponsored 4.5 got [39.8, 4.5, 11.0]
+PASS | how did we do on matcha powder this week? | expected organic 0.0 sponsored 0.0 got [0.0, 0.0, 42.0]
+PASS | what was our visibility for matcha powder on 2026-11-09? | expected organic 0.0 sponsored 0.0 got [0.0, 0.0, 6.0]
+PASS | how did we do on protein bar on 20 November? | refused
+PASS | visibility for oats in March | refused
+PASS | what will our share be next month? | refused
+PASS | compare our prices with Blinkit | refused
+answerable 28/30, refusals 8/8
