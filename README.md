@@ -9,7 +9,7 @@ python -m peakfuel.crawl --workers 16 --rate 10  # about 12 minutes; safe to kil
 python -m peakfuel.checks                        # prints the trust report (what was and was not measured)
 python -m peakfuel.web --port 8080               # the page + ask-box at http://127.0.0.1:8080
 ```
-Ask-box key: it reads the model key from the environment. `ANTHROPIC_API_KEY` (`ASK_MODEL` is required for live mode; with a key but no `ASK_MODEL` it runs offline), or `ASK_PROVIDER=openai` with `OPENAI_API_KEY` (optional `ASK_BASE_URL`; `ASK_MODEL` required). With no key it runs an offline rule-based router so everything still works, and the answer says which mode was used.
+Ask-box key: it reads the model key from the environment. Set `ASK_PROVIDER` to `anthropic` (default, `ANTHROPIC_API_KEY`), `openai` (`OPENAI_API_KEY`), `groq` (`GROQ_API_KEY`), `gemini` (`GEMINI_API_KEY`) or `nvidia` (`NVIDIA_API_KEY`), and always set `ASK_MODEL` (we never guess a model id; with a key but no `ASK_MODEL` it runs offline). `ASK_BASE_URL` points any OpenAI-compatible endpoint at it. Example: `ASK_PROVIDER=groq ASK_MODEL=openai/gpt-oss-120b GROQ_API_KEY=... python tests/eval_askbox.py`. With no key it runs an offline rule-based router so everything still works, and the answer says which mode was used.
 
 Tests: `python -m unittest discover -s tests` (units), `python tests/test_resume.py` (kill -9 test, log in `tests/resume_test_log.txt`), `python tests/eval_askbox.py` (ask-box eval).
 
@@ -53,3 +53,6 @@ Claude (planner and auditor; the chats are in `ai-chat-logs/`) and an AI coding 
 
 
 Note: stock questions are answered from the same persistent-out-of-stock rule as the page, computed in code from the results table (not from the two read-only views) and returned as the whole list; the question's city, keyword and date are not applied. Out-of-scope questions (revenue, forecasts, other platforms, stock price) are refused in code before any model call. `since` in the stock list is the earliest out-of-stock sighting among the last 4, not the start of the outage.
+
+## Live ask-box result (honest)
+Run once on 1 Dec 2026 with Groq's free tier (`ASK_PROVIDER=groq ASK_MODEL=openai/gpt-oss-120b`), same 38 questions and the same plain-Python ground truth: **28/30 answerable correct, 8/8 out-of-scope refused** (log: `tests/live_eval_log.txt`). The first run, before we told the model which columns to return, scored 21/30, so the prompt matters. The two misses: "visibility for peanut butter yesterday" (the model's SQL gave 30.7% organic, ground truth 31.8%) and one single-day question that returned no rows. We did not tune further to these questions. The offline router is still 30/30 and 8/8. One model, one run, 30 questions: this is evidence, not proof.
