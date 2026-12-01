@@ -1,9 +1,9 @@
 {
- "crawled_at": "2026-12-01T07:26:13Z",
+ "crawled_at": "2026-12-01T09:51:42Z",
  "status": 202,
  "headers": {
   "Server": "CloudFront",
-  "Date": "Tue, 01 Dec 2026 07:26:13 GMT",
+  "Date": "Tue, 01 Dec 2026 09:51:42 GMT",
   "Content-Length": "2046",
   "Connection": "close",
   "x-amzn-waf-action": "challenge",
@@ -14,10 +14,10 @@
   "Access-Control-Allow-Methods": "OPTIONS,GET,POST",
   "Access-Control-Expose-Headers": "x-amzn-waf-action",
   "X-Cache": "Error from cloudfront",
-  "Via": "1.1 3401a77bb2c18effb6138333cd3b081e.cloudfront.net (CloudFront)",
+  "Via": "1.1 8e6570118b87577ac0e4b2d91be03f80.cloudfront.net (CloudFront)",
   "X-Amz-Cf-Pop": "SEA900-P5",
   "Alt-Svc": "h3=\":443\"; ma=86400",
-  "X-Amz-Cf-Id": "9u3eHv3tcrZEePesVMrPSQYO37MNHSdITtzTRuWLxI0kYeRgpQtmgA=="
+  "X-Amz-Cf-Id": "BwiJWL8qI2AlJw4_HLsRXcI1IQRr0qzMNdv4A0-xvUCPs3-3NNuVgg=="
  },
  "body_bytes": 2046
 }
