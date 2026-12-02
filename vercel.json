@@ -1,0 +1,4 @@
+{
+  "functions": { "api/index.py": { "includeFiles": "{peakfuel,deploy}/**" } },
+  "rewrites": [ { "source": "/(.*)", "destination": "/api/index" } ]
+}
