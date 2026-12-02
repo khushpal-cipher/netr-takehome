@@ -76,7 +76,7 @@ def page(d):
 if(!q){o.hidden=false;o.textContent='Type a question first, then press Ask.';return false}
 o.hidden=false;o.textContent='Working on it...';b.disabled=true;
 try{const r=await fetch('/ask',{method:'POST',body:q});const j=await r.json();
-o.textContent='Q: '+q+'\n\n'+(j.text||j.answer||JSON.stringify(j))+(j.sql?'\n\nSQL used ('+j.mode+'):\n'+j.sql:(j.mode?'\n\n('+j.mode+')':''))}
+o.textContent='Q: '+q+'\\n\\n'+(j.text||j.answer||JSON.stringify(j))+(j.sql?'\\n\\nSQL used ('+j.mode+'):\\n'+j.sql:(j.mode?'\\n\\n('+j.mode+')':''))}
 catch(e){o.textContent='Sorry, that did not work: '+e}
 b.disabled=false;o.scrollIntoView({block:'nearest'});return false}</script>
 <div class=trust><b>What was measured:</b> %(trust)s</div>
