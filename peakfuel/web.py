@@ -1,5 +1,5 @@
 """The one page + ask-box endpoint. Stdlib http.server. Reads only from SQLite views after the trust checks pass."""
-import argparse, html, json
+import argparse, html, json, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import db, checks, metrics, ask
@@ -41,6 +41,88 @@ def message(d):
     return "Organic visibility is %s (%s vs the prior %d days)%s" % (word, sgn(ch), h["prior_days_avg"]["days"],
                                                                     (". Likely causes: " + "; ".join(why) + ".") if why else ".")
 
+MONTHS = {"11": "Nov"}
+
+
+def _human(win):
+    """'2026-11-08 to 2026-11-14' -> '8-14 Nov 2026'; '2026-11-14' -> '14 Nov 2026'."""
+    ds = re.findall(r"\d{4}-\d{2}-\d{2}", win or "")
+    if not ds:
+        return "1-14 Nov 2026"
+    f = lambda d: (int(d[8:]), MONTHS.get(d[5:7], d[5:7]), d[:4])
+    if len(ds) == 1:
+        a = f(ds[0]); return "%d %s %s" % a
+    a, b = f(ds[0]), f(ds[1])
+    return "%d-%d %s %s" % (a[0], b[0], b[1], b[2])
+
+
+def _num(v):
+    return ("%.1f" % v) if isinstance(v, float) else str(v)
+
+
+def answer_view(question, dbpath):
+    """Plain-English wrapper around ask.answer: one sentence, a few key numbers, details folded away."""
+    r = ask.answer(question, dbpath)
+    mode = r.get("mode", "")
+    note = ("Shares are Peakfuel's slots among the top 8 results of each search, weighted by how often each keyword is searched. "
+            "Searches that were not measured are left out, never counted as zero.")
+    who = ("Answered by the built-in rule-based assistant (this demo site has no AI model key)."
+           if str(mode).startswith("offline") else "Answered by an AI model that wrote the query; every number was checked against the rows."
+           if mode == "live" else "")
+    out = {"summary": "", "facts": [], "details": ""}
+    sql, rows, text = r.get("sql"), r.get("rows"), r.get("text", "")
+    if r.get("refused") or r.get("error") or (not rows and not sql):
+        if "could not map" in text:
+            out["summary"] = ("I can't answer that one yet. Try asking about Peakfuel's visibility for a keyword, city or day, "
+                              "for example: how did we do on protein bar this week?")
+        elif "outside the data" in text:
+            out["summary"] = ("I can't answer that. This data only covers search positions, ads, price and stock for 1-14 Nov 2026.")
+        else:
+            out["summary"] = text.split("\n")[0]
+        return out
+    if sql and rows and len(rows[0]) == 3 and "organic_share_pct" in sql:
+        org, spo, n = rows[0]
+        win = ask.window_of(sql)
+        when = _human(win)
+        kw = re.search(r"t\.keyword='([^']+)'", sql)
+        city = re.search(r"t\.city='([^']+)'", sql)
+        scope = " for %s" % kw.group(1) if kw else " across all keywords"
+        if city:
+            scope += " in %s" % city.group(1)
+        period = ("In the week %s" % when) if " to " in win and "all measured" not in win else ("On %s" % when if re.fullmatch(r"[\d-]+", win) else "Over %s" % when)
+        extra = ""
+        ql = question.lower()
+        try:
+            import sqlite3
+            c = sqlite3.connect("file:%s?mode=ro" % dbpath, uri=True)
+            names = [x[0].lower() for x in c.execute("SELECT name FROM stores")]; c.close()
+        except Exception:
+            names = []
+        if any(nm in ql for nm in names) and not city:
+            extra = " Note: I could not filter by that store, so this covers all stores."
+        if re.search(r"\b(who|compet|took|lose|lost|why|which)\b", ql):
+            extra += " I can't break this down by competitor or keyword in chat yet; the page above shows where we lost ground and which ads took slots."
+        if not n or org is None:
+            out["summary"] = "%s there is no measured data for that%s, so I can't give a number." % (period, scope)
+        else:
+            out["summary"] = ("%s, Peakfuel got %s%% of organic first-screen slots%s, and %s%% from ads. Based on %d measured searches.%s"
+                              % (period, _num(org), scope, _num(spo), n, extra))
+            out["facts"] = [["Organic share", _num(org) + "%"], ["Ad (sponsored) share", _num(spo) + "%"],
+                            ["Measured searches", str(n)], ["Period", when]]
+        out["details"] = note + "\n\n" + who + ("\n\nQuery used:\n" + sql if sql else "")
+        return out
+    if rows and len(rows[0]) == 5 and "out_since" in text:
+        out["summary"] = ("%d Peakfuel product listing%s out of stock for several days in a row (as of 14 Nov 2026)."
+                          % (len(rows), " is" if len(rows) == 1 else "s are"))
+        out["facts"] = [["%s, %s" % (x[0], x[1]), "out since %s, best position %s" % (x[2], x[4])] for x in rows[:10]]
+        out["details"] = who + "\n\nOut of stock here means out of stock in at least 3 of the last 4 times the product was seen. The list covers all cities and keywords; the question's filters are not applied."
+        return out
+    first = text.split("\n\n")[0] if text else "Done."
+    out["summary"] = first
+    out["details"] = who + ("\n\nQuery used:\n" + sql if sql else "")
+    return out
+
+
 
 def page(d):
     e = html.escape
@@ -66,18 +148,22 @@ def page(d):
     return """<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Peakfuel morning</title>
 <style>body{font:15px system-ui;max-width:880px;margin:20px auto;padding:0 12px}h1{font-size:20px}.msg{font-size:18px;background:#eef;padding:12px;border-radius:6px}
 .trust{background:#ffe;padding:8px;font-size:13px;border:1px solid #cc9}table{border-collapse:collapse;margin:6px 0}td,th{border:1px solid #ccc;padding:3px 8px;text-align:left}
-.k{display:inline-block;margin:8px 20px 8px 0}.k b{font-size:24px;display:block}#a{width:70%%;font-size:16px;padding:8px}#ab{font-size:16px;padding:8px 18px}.out{white-space:pre-wrap;background:#eaf6ea;border:1px solid #8c8;padding:10px;margin-top:8px;font-size:14px}.out[hidden]{display:none}</style>
+.k{display:inline-block;margin:8px 20px 8px 0}.k b{font-size:24px;display:block}#a{width:70%%;font-size:16px;padding:8px}#ab{font-size:16px;padding:8px 18px}.out{background:#eaf6ea;border:1px solid #8c8;padding:12px;margin-top:8px;font-size:15px}.out .sum{font-size:17px;margin:0 0 8px}.out .facts{margin:4px 0 8px}.out th{background:#f4fbf4;font-weight:600}.out summary{cursor:pointer;color:#357}.out pre{white-space:pre-wrap;font-size:12px;margin:6px 0 0}.out[hidden]{display:none}</style>
 <h1>Peakfuel: search visibility, %(day)s (latest measured day)</h1>
 <div class=msg>%(msg)s</div>
 <form id=askf onsubmit="return go(event)"><h2 style="margin:12px 0 4px">Ask a question about this data</h2>
 <input id=a placeholder="Type a question, e.g. how did we do on protein bar this week?" autocomplete=off> <button id=ab type=submit>Ask</button>
 <div id=out class=out hidden></div></form>
 <script>async function go(ev){ev.preventDefault();const o=document.getElementById('out'),b=document.getElementById('ab'),q=document.getElementById('a').value.trim();
-if(!q){o.hidden=false;o.textContent='Type a question first, then press Ask.';return false}
-o.hidden=false;o.textContent='Working on it...';b.disabled=true;
-try{const r=await fetch('/ask',{method:'POST',body:q});const j=await r.json();
-o.textContent='Q: '+q+'\\n\\n'+(j.text||j.answer||JSON.stringify(j))+(j.sql?'\\n\\nSQL used ('+j.mode+'):\\n'+j.sql:(j.mode?'\\n\\n('+j.mode+')':''))}
-catch(e){o.textContent='Sorry, that did not work: '+e}
+const clear=()=>{while(o.firstChild)o.removeChild(o.firstChild)};const add=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!==undefined)e.textContent=txt;o.appendChild(e);return e};
+o.hidden=false;clear();
+if(!q){add('p','sum','Type a question first, then press Ask.');return false}
+add('p','sum','Working on it...');b.disabled=true;
+try{const r=await fetch('/ask',{method:'POST',body:q});const j=await r.json();clear();
+add('p','sum',j.summary||j.text||'No answer.');
+if(j.facts&&j.facts.length){const t=add('table','facts');j.facts.forEach(f=>{const tr=document.createElement('tr');['th','td'].forEach((k,i)=>{const c=document.createElement(k);c.textContent=f[i];tr.appendChild(c)});t.appendChild(tr)})}
+if(j.details){const d=add('details'),s=document.createElement('summary');s.textContent='Show details';d.appendChild(s);const p=document.createElement('pre');p.textContent=j.details;d.appendChild(p)}}
+catch(e){clear();add('p','sum','Sorry, that did not work: '+e)}
 b.disabled=false;o.scrollIntoView({block:'nearest'});return false}</script>
 <div class=trust><b>What was measured:</b> %(trust)s</div>
 <div><span class=k><b>%(org)s</b>organic first-screen share<br>vs prior %(nd)s-day avg: %(orgch)s</span>
@@ -118,7 +204,7 @@ def serve(dbpath, port):
 
         def do_POST(self):
             q = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode()
-            r = ask.answer(q, dbpath_)
+            r = answer_view(q, dbpath_)
             self.reply(200, json.dumps(r), "application/json")
     print("Peakfuel page on http://127.0.0.1:%d" % port, flush=True)
     ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
