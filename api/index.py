@@ -31,4 +31,4 @@ class handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         q = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode()
-        self._reply(200, json.dumps(ask.answer(q, DB)), "application/json")
+        self._reply(200, json.dumps(web.answer_view(q, DB)), "application/json")
