@@ -63,7 +63,7 @@ def page(d):
                                                 "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % e(str(f(r))) for _, f in cols) for r in rows)) if rows else "<p>None.</p>"
     avg = h["prior_days_avg"]
     spark = "".join("<span title='%s organic %s'>%s</span>" % (x["day"], pct(x["organic"]), ["&#9601;","&#9602;","&#9603;","&#9604;","&#9605;","&#9606;","&#9607;","&#9608;"][max(0, min(7, int(x["organic"] * 20)))]) for x in d["daily"])
-    return """<!doctype html><meta charset=utf-8><title>Peakfuel morning</title>
+    return """<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Peakfuel morning</title>
 <style>body{font:15px system-ui;max-width:880px;margin:20px auto;padding:0 12px}h1{font-size:20px}.msg{font-size:18px;background:#eef;padding:12px;border-radius:6px}
 .trust{background:#ffe;padding:8px;font-size:13px;border:1px solid #cc9}table{border-collapse:collapse;margin:6px 0}td,th{border:1px solid #ccc;padding:3px 8px;text-align:left}
 .k{display:inline-block;margin:8px 20px 8px 0}.k b{font-size:24px;display:block}#a{width:70%%;font-size:16px;padding:8px}#ab{font-size:16px;padding:8px 18px}.out{white-space:pre-wrap;background:#eaf6ea;border:1px solid #8c8;padding:10px;margin-top:8px;font-size:14px}.out[hidden]{display:none}</style>
