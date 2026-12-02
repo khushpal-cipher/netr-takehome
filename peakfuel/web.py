@@ -62,13 +62,23 @@ def page(d):
         return "<table><tr>%s</tr>%s</table>" % ("".join("<th>%s</th>" % e(a) for a, _ in cols),
                                                 "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % e(str(f(r))) for _, f in cols) for r in rows)) if rows else "<p>None.</p>"
     avg = h["prior_days_avg"]
-    spark = "".join("<span title='%s organic %s'>%s</span>" % (x["day"], pct(x["organic"]), "&#9601;&#9602;&#9603;&#9604;&#9605;&#9606;&#9607;&#9608;"[min(7, int(x["organic"] * 20))]) for x in d["daily"])
+    spark = "".join("<span title='%s organic %s'>%s</span>" % (x["day"], pct(x["organic"]), ["&#9601;","&#9602;","&#9603;","&#9604;","&#9605;","&#9606;","&#9607;","&#9608;"][max(0, min(7, int(x["organic"] * 20)))]) for x in d["daily"])
     return """<!doctype html><meta charset=utf-8><title>Peakfuel morning</title>
 <style>body{font:15px system-ui;max-width:880px;margin:20px auto;padding:0 12px}h1{font-size:20px}.msg{font-size:18px;background:#eef;padding:12px;border-radius:6px}
 .trust{background:#ffe;padding:8px;font-size:13px;border:1px solid #cc9}table{border-collapse:collapse;margin:6px 0}td,th{border:1px solid #ccc;padding:3px 8px;text-align:left}
-.k{display:inline-block;margin:8px 20px 8px 0}.k b{font-size:24px;display:block}#a{width:70%%}#out{white-space:pre-wrap;background:#f6f6f6;padding:8px;margin-top:6px}</style>
+.k{display:inline-block;margin:8px 20px 8px 0}.k b{font-size:24px;display:block}#a{width:70%%;font-size:16px;padding:8px}#ab{font-size:16px;padding:8px 18px}.out{white-space:pre-wrap;background:#eaf6ea;border:1px solid #8c8;padding:10px;margin-top:8px;font-size:14px}.out[hidden]{display:none}</style>
 <h1>Peakfuel: search visibility, %(day)s (latest measured day)</h1>
 <div class=msg>%(msg)s</div>
+<form id=askf onsubmit="return go(event)"><h2 style="margin:12px 0 4px">Ask a question about this data</h2>
+<input id=a placeholder="Type a question, e.g. how did we do on protein bar this week?" autocomplete=off> <button id=ab type=submit>Ask</button>
+<div id=out class=out hidden></div></form>
+<script>async function go(ev){ev.preventDefault();const o=document.getElementById('out'),b=document.getElementById('ab'),q=document.getElementById('a').value.trim();
+if(!q){o.hidden=false;o.textContent='Type a question first, then press Ask.';return false}
+o.hidden=false;o.textContent='Working on it...';b.disabled=true;
+try{const r=await fetch('/ask',{method:'POST',body:q});const j=await r.json();
+o.textContent='Q: '+q+'\n\n'+(j.text||j.answer||JSON.stringify(j))+(j.sql?'\n\nSQL used ('+j.mode+'):\n'+j.sql:(j.mode?'\n\n('+j.mode+')':''))}
+catch(e){o.textContent='Sorry, that did not work: '+e}
+b.disabled=false;o.scrollIntoView({block:'nearest'});return false}</script>
 <div class=trust><b>What was measured:</b> %(trust)s</div>
 <div><span class=k><b>%(org)s</b>organic first-screen share<br>vs prior %(nd)s-day avg: %(orgch)s</span>
 <span class=k><b>%(spo)s</b>sponsored first-screen share<br>vs prior avg: %(spoch)s</span>
@@ -77,9 +87,7 @@ def page(d):
 <h2>Where we lost ground (vs prior days)</h2><b>Keywords</b>%(kw)s<b>Stores</b>%(st)s
 <h2>Why: competitors</h2>%(take)s
 <h2>Out of stock that should not be</h2>%(stock)s
-<h2>Ask</h2><input id=a placeholder="how did we do on protein bar this week?"> <button onclick="go()">Ask</button><div id=out></div>
-<script>async function go(){const o=document.getElementById('out');o.textContent='...';
-const r=await fetch('/ask',{method:'POST',body:document.getElementById('a').value});const j=await r.json();o.textContent=j.text+(j.sql?'\n\nSQL used ('+j.mode+'):\n'+j.sql:'\n\n('+j.mode+')')}</script>""" % dict(
+""" % dict(
         day=h["day"], msg=e(message(d)), trust=e(trust), org=pct(h["organic"]), spo=pct(h["sponsored"]),
         nd=avg["days"] if avg else 0, orgch=sgn(h["organic"] - avg["organic"]) if avg else "n/a",
         spoch=sgn(h["sponsored"] - avg["sponsored"]) if avg else "n/a", spark=spark, cov=pct(h["coverage"]),
