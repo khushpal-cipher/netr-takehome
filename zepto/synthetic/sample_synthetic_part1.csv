@@ -1,0 +1,238 @@
+locality,keyword,position,product,brand,sponsored,price,in stock,units available,store_id,crawled_at,synthetic
+"Koramangala 5th Block, 560095",protein bar,1,Greenleaf Co Berry Protein Bar 500 g,Greenleaf Co,yes,63,yes,23,SYN-ST-01,2026-12-02T06:00:07+00:00,yes
+"Koramangala 5th Block, 560095",protein bar,2,Lumo Snacks Almond Protein Bar 100 g,Lumo Snacks,no,51,no,0,SYN-ST-01,2026-12-02T06:00:14+00:00,yes
+"Koramangala 5th Block, 560095",protein bar,3,Pinecrest Salted Protein Bar 1 L,Pinecrest,yes,96,yes,36,SYN-ST-01,2026-12-02T06:00:21+00:00,yes
+"Koramangala 5th Block, 560095",protein bar,4,Maple Lane Crunchy Protein Bar 50 g,Maple Lane,no,74,yes,10,SYN-ST-01,2026-12-02T06:00:28+00:00,yes
+"Koramangala 5th Block, 560095",protein bar,5,Sunvale Light Protein Bar 100 g,Sunvale,no,71,yes,14,SYN-ST-01,2026-12-02T06:00:35+00:00,yes
+"Koramangala 5th Block, 560095",protein bar,6,Sunvale Original Protein Bar 100 g,Sunvale,no,116,yes,,SYN-ST-01,2026-12-02T06:00:42+00:00,yes
+"Koramangala 5th Block, 560095",protein bar,7,Maple Lane Crunchy Protein Bar 200 g,Maple Lane,no,74,yes,18,SYN-ST-01,2026-12-02T06:00:49+00:00,yes
+"Koramangala 5th Block, 560095",peanut butter,1,Urbanbite Classic Peanut Butter 250 g,Urbanbite,no,139,yes,,SYN-ST-01,2026-12-02T06:01:07+00:00,yes
+"Koramangala 5th Block, 560095",peanut butter,2,Oakhill Dairy Chocolate Peanut Butter 50 g,Oakhill Dairy,no,307,yes,37,SYN-ST-01,2026-12-02T06:01:14+00:00,yes
+"Koramangala 5th Block, 560095",peanut butter,3,Northfield Foods Light Peanut Butter 500 g,Northfield Foods,yes,291,yes,7,SYN-ST-01,2026-12-02T06:01:21+00:00,yes
+"Koramangala 5th Block, 560095",peanut butter,4,Greenleaf Co Crunchy Peanut Butter 1 L,Greenleaf Co,no,203,yes,,SYN-ST-01,2026-12-02T06:01:28+00:00,yes
+"Koramangala 5th Block, 560095",peanut butter,5,Sunvale Original Peanut Butter 50 g,Sunvale,no,185,yes,27,SYN-ST-01,2026-12-02T06:01:35+00:00,yes
+"Koramangala 5th Block, 560095",peanut butter,6,Oakhill Dairy Chocolate Peanut Butter 50 g,Oakhill Dairy,no,233,yes,6,SYN-ST-01,2026-12-02T06:01:42+00:00,yes
+"Koramangala 5th Block, 560095",peanut butter,7,Sunvale Classic Peanut Butter 250 g,Sunvale,no,200,no,0,SYN-ST-01,2026-12-02T06:01:49+00:00,yes
+"Koramangala 5th Block, 560095",peanut butter,8,Kestrel Nutrition Light Peanut Butter 200 g,Kestrel Nutrition,no,192,yes,27,SYN-ST-01,2026-12-02T06:01:56+00:00,yes
+"Koramangala 5th Block, 560095",peanut butter,9,Oakhill Dairy Berry Peanut Butter 50 g,Oakhill Dairy,no,234,yes,,SYN-ST-01,2026-12-02T06:01:03+00:00,yes
+"Koramangala 5th Block, 560095",greek yogurt,1,Brandalpha Salted Greek Yogurt 1 L,Brandalpha,no,65,yes,27,SYN-ST-01,2026-12-02T06:02:07+00:00,yes
+"Koramangala 5th Block, 560095",greek yogurt,2,Pinecrest Original Greek Yogurt 500 g,Pinecrest,no,77,yes,,SYN-ST-01,2026-12-02T06:02:14+00:00,yes
+"Koramangala 5th Block, 560095",greek yogurt,3,Brandalpha Almond Greek Yogurt 50 g,Brandalpha,yes,86,yes,,SYN-ST-01,2026-12-02T06:02:21+00:00,yes
+"Koramangala 5th Block, 560095",greek yogurt,4,Zenith Pantry Crunchy Greek Yogurt 500 g,Zenith Pantry,no,98,yes,12,SYN-ST-01,2026-12-02T06:02:28+00:00,yes
+"Koramangala 5th Block, 560095",greek yogurt,5,Urbanbite Crunchy Greek Yogurt 100 g,Urbanbite,no,58,yes,,SYN-ST-01,2026-12-02T06:02:35+00:00,yes
+"Koramangala 5th Block, 560095",greek yogurt,6,Kestrel Nutrition Chocolate Greek Yogurt 200 g,Kestrel Nutrition,no,71,yes,24,SYN-ST-01,2026-12-02T06:02:42+00:00,yes
+"Koramangala 5th Block, 560095",greek yogurt,7,Kestrel Nutrition Light Greek Yogurt 200 g,Kestrel Nutrition,no,36,yes,32,SYN-ST-01,2026-12-02T06:02:49+00:00,yes
+"Koramangala 5th Block, 560095",greek yogurt,8,Urbanbite Crunchy Greek Yogurt 200 g,Urbanbite,no,95,yes,,SYN-ST-01,2026-12-02T06:02:56+00:00,yes
+"Koramangala 5th Block, 560095",cold coffee,1,Kestrel Nutrition Berry Cold Coffee 100 g,Kestrel Nutrition,no,101,yes,37,SYN-ST-01,2026-12-02T06:03:07+00:00,yes
+"Koramangala 5th Block, 560095",cold coffee,2,Lumo Snacks Berry Cold Coffee 1 L,Lumo Snacks,no,66,yes,32,SYN-ST-01,2026-12-02T06:03:14+00:00,yes
+"Koramangala 5th Block, 560095",cold coffee,3,Northfield Foods Berry Cold Coffee 100 g,Northfield Foods,yes,64,yes,3,SYN-ST-01,2026-12-02T06:03:21+00:00,yes
+"Koramangala 5th Block, 560095",cold coffee,4,Pinecrest Classic Cold Coffee 200 g,Pinecrest,no,68,yes,37,SYN-ST-01,2026-12-02T06:03:28+00:00,yes
+"Koramangala 5th Block, 560095",cold coffee,5,Urbanbite Berry Cold Coffee 50 g,Urbanbite,no,121,yes,,SYN-ST-01,2026-12-02T06:03:35+00:00,yes
+"Koramangala 5th Block, 560095",cold coffee,6,Northfield Foods Berry Cold Coffee 200 g,Northfield Foods,no,61,yes,14,SYN-ST-01,2026-12-02T06:03:42+00:00,yes
+"Koramangala 5th Block, 560095",cold coffee,7,Zenith Pantry Salted Cold Coffee 250 g,Zenith Pantry,no,44,yes,,SYN-ST-01,2026-12-02T06:03:49+00:00,yes
+"Koramangala 5th Block, 560095",cold coffee,8,Oakhill Dairy Chocolate Cold Coffee 1 L,Oakhill Dairy,no,126,yes,,SYN-ST-01,2026-12-02T06:03:56+00:00,yes
+"Koramangala 5th Block, 560095",cold coffee,9,Northfield Foods Classic Cold Coffee 250 g,Northfield Foods,no,83,yes,20,SYN-ST-01,2026-12-02T06:03:03+00:00,yes
+"Koramangala 5th Block, 560095",cold coffee,10,Northfield Foods Chocolate Cold Coffee 250 g,Northfield Foods,no,126,no,0,SYN-ST-01,2026-12-02T06:03:10+00:00,yes
+"Koramangala 5th Block, 560095",energy drink,1,Zenith Pantry Salted Energy Drink 500 g,Zenith Pantry,yes,94,yes,12,SYN-ST-01,2026-12-02T06:04:07+00:00,yes
+"Koramangala 5th Block, 560095",energy drink,2,Sunvale Light Energy Drink 50 g,Sunvale,no,117,yes,,SYN-ST-01,2026-12-02T06:04:14+00:00,yes
+"Koramangala 5th Block, 560095",energy drink,3,Oakhill Dairy Classic Energy Drink 1 L,Oakhill Dairy,no,107,no,0,SYN-ST-01,2026-12-02T06:04:21+00:00,yes
+"Koramangala 5th Block, 560095",energy drink,4,Lumo Snacks Berry Energy Drink 1 L,Lumo Snacks,yes,115,yes,,SYN-ST-01,2026-12-02T06:04:28+00:00,yes
+"Koramangala 5th Block, 560095",energy drink,5,Maple Lane Chocolate Energy Drink 100 g,Maple Lane,no,117,yes,,SYN-ST-01,2026-12-02T06:04:35+00:00,yes
+"Koramangala 5th Block, 560095",energy drink,6,Urbanbite Salted Energy Drink 1 L,Urbanbite,no,103,yes,,SYN-ST-01,2026-12-02T06:04:42+00:00,yes
+"Koramangala 5th Block, 560095",dark chocolate,1,Pinecrest Crunchy Dark Chocolate 1 L,Pinecrest,yes,232,yes,35,SYN-ST-01,2026-12-02T06:05:07+00:00,yes
+"Koramangala 5th Block, 560095",dark chocolate,2,Zenith Pantry Berry Dark Chocolate 50 g,Zenith Pantry,no,130,yes,24,SYN-ST-01,2026-12-02T06:05:14+00:00,yes
+"Koramangala 5th Block, 560095",dark chocolate,3,Urbanbite Light Dark Chocolate 200 g,Urbanbite,no,151,yes,36,SYN-ST-01,2026-12-02T06:05:21+00:00,yes
+"Koramangala 5th Block, 560095",dark chocolate,4,Kestrel Nutrition Salted Dark Chocolate 500 g,Kestrel Nutrition,no,236,yes,38,SYN-ST-01,2026-12-02T06:05:28+00:00,yes
+"Koramangala 5th Block, 560095",dark chocolate,5,Pinecrest Classic Dark Chocolate 100 g,Pinecrest,no,102,yes,26,SYN-ST-01,2026-12-02T06:05:35+00:00,yes
+"Koramangala 5th Block, 560095",dark chocolate,6,Kestrel Nutrition Classic Dark Chocolate 1 L,Kestrel Nutrition,no,236,yes,,SYN-ST-01,2026-12-02T06:05:42+00:00,yes
+"Koramangala 5th Block, 560095",muesli,1,Lumo Snacks Crunchy Muesli 500 g,Lumo Snacks,yes,371,yes,31,SYN-ST-01,2026-12-02T06:06:07+00:00,yes
+"Koramangala 5th Block, 560095",muesli,2,Zenith Pantry Original Muesli 1 L,Zenith Pantry,no,311,yes,3,SYN-ST-01,2026-12-02T06:06:14+00:00,yes
+"Koramangala 5th Block, 560095",muesli,3,Northfield Foods Crunchy Muesli 100 g,Northfield Foods,yes,307,yes,,SYN-ST-01,2026-12-02T06:06:21+00:00,yes
+"Koramangala 5th Block, 560095",muesli,4,Kestrel Nutrition Classic Muesli 200 g,Kestrel Nutrition,no,198,yes,,SYN-ST-01,2026-12-02T06:06:28+00:00,yes
+"Koramangala 5th Block, 560095",muesli,5,Kestrel Nutrition Light Muesli 500 g,Kestrel Nutrition,no,258,yes,26,SYN-ST-01,2026-12-02T06:06:35+00:00,yes
+"Koramangala 5th Block, 560095",muesli,6,Zenith Pantry Berry Muesli 100 g,Zenith Pantry,no,185,yes,21,SYN-ST-01,2026-12-02T06:06:42+00:00,yes
+"Koramangala 5th Block, 560095",ice cream,1,Urbanbite Light Ice Cream 100 g,Urbanbite,no,311,yes,40,SYN-ST-01,2026-12-02T06:07:07+00:00,yes
+"Koramangala 5th Block, 560095",ice cream,2,Zenith Pantry Light Ice Cream 250 g,Zenith Pantry,no,251,yes,,SYN-ST-01,2026-12-02T06:07:14+00:00,yes
+"Koramangala 5th Block, 560095",ice cream,3,Lumo Snacks Salted Ice Cream 250 g,Lumo Snacks,no,119,yes,,SYN-ST-01,2026-12-02T06:07:21+00:00,yes
+"Koramangala 5th Block, 560095",ice cream,4,Kestrel Nutrition Berry Ice Cream 1 L,Kestrel Nutrition,yes,189,yes,,SYN-ST-01,2026-12-02T06:07:28+00:00,yes
+"Koramangala 5th Block, 560095",ice cream,5,Urbanbite Chocolate Ice Cream 1 L,Urbanbite,no,245,yes,,SYN-ST-01,2026-12-02T06:07:35+00:00,yes
+"Koramangala 5th Block, 560095",ice cream,6,Kestrel Nutrition Salted Ice Cream 1 L,Kestrel Nutrition,no,160,yes,14,SYN-ST-01,2026-12-02T06:07:42+00:00,yes
+"Koramangala 5th Block, 560095",ice cream,7,Sunvale Crunchy Ice Cream 100 g,Sunvale,no,337,yes,22,SYN-ST-01,2026-12-02T06:07:49+00:00,yes
+"Koramangala 5th Block, 560095",ice cream,8,Pinecrest Berry Ice Cream 100 g,Pinecrest,no,169,yes,12,SYN-ST-01,2026-12-02T06:07:56+00:00,yes
+"Koramangala 5th Block, 560095",ice cream,9,Brandalpha Almond Ice Cream 1 L,Brandalpha,no,54,yes,15,SYN-ST-01,2026-12-02T06:07:03+00:00,yes
+"Koramangala 5th Block, 560095",ice cream,10,Brandalpha Crunchy Ice Cream 200 g,Brandalpha,no,249,yes,,SYN-ST-01,2026-12-02T06:07:10+00:00,yes
+"Koramangala 5th Block, 560095",chips,1,Sunvale Almond Potato Chips 100 g,Sunvale,yes,68,yes,,SYN-ST-01,2026-12-02T06:08:07+00:00,yes
+"Koramangala 5th Block, 560095",chips,2,Lumo Snacks Light Potato Chips 200 g,Lumo Snacks,no,55,yes,2,SYN-ST-01,2026-12-02T06:08:14+00:00,yes
+"Koramangala 5th Block, 560095",chips,3,Pinecrest Crunchy Potato Chips 250 g,Pinecrest,yes,77,yes,39,SYN-ST-01,2026-12-02T06:08:21+00:00,yes
+"Koramangala 5th Block, 560095",chips,4,Northfield Foods Classic Potato Chips 1 L,Northfield Foods,no,33,yes,36,SYN-ST-01,2026-12-02T06:08:28+00:00,yes
+"Koramangala 5th Block, 560095",chips,5,Kestrel Nutrition Almond Potato Chips 200 g,Kestrel Nutrition,no,34,yes,,SYN-ST-01,2026-12-02T06:08:35+00:00,yes
+"Koramangala 5th Block, 560095",chips,6,Zenith Pantry Original Potato Chips 100 g,Zenith Pantry,no,80,yes,6,SYN-ST-01,2026-12-02T06:08:42+00:00,yes
+"Koramangala 5th Block, 560095",chips,7,Brandalpha Original Potato Chips 50 g,Brandalpha,no,22,yes,24,SYN-ST-01,2026-12-02T06:08:49+00:00,yes
+"Koramangala 5th Block, 560095",paneer,1,Maple Lane Classic Paneer 500 g,Maple Lane,no,171,yes,,SYN-ST-01,2026-12-02T06:09:07+00:00,yes
+"Koramangala 5th Block, 560095",paneer,2,Sunvale Almond Paneer 1 L,Sunvale,yes,183,no,0,SYN-ST-01,2026-12-02T06:09:14+00:00,yes
+"Koramangala 5th Block, 560095",paneer,3,Northfield Foods Classic Paneer 500 g,Northfield Foods,yes,104,yes,24,SYN-ST-01,2026-12-02T06:09:21+00:00,yes
+"Koramangala 5th Block, 560095",paneer,4,Oakhill Dairy Berry Paneer 100 g,Oakhill Dairy,no,148,no,0,SYN-ST-01,2026-12-02T06:09:28+00:00,yes
+"Koramangala 5th Block, 560095",paneer,5,Maple Lane Salted Paneer 500 g,Maple Lane,no,107,yes,32,SYN-ST-01,2026-12-02T06:09:35+00:00,yes
+"Koramangala 5th Block, 560095",paneer,6,Zenith Pantry Crunchy Paneer 50 g,Zenith Pantry,no,145,yes,7,SYN-ST-01,2026-12-02T06:09:42+00:00,yes
+"Whitefield (ITPL Main Road), 560066",protein bar,1,Pinecrest Salted Protein Bar 200 g,Pinecrest,no,62,yes,8,SYN-ST-02,2026-12-02T06:10:07+00:00,yes
+"Whitefield (ITPL Main Road), 560066",protein bar,2,Kestrel Nutrition Original Protein Bar 1 L,Kestrel Nutrition,no,86,yes,,SYN-ST-02,2026-12-02T06:10:14+00:00,yes
+"Whitefield (ITPL Main Road), 560066",protein bar,3,Oakhill Dairy Salted Protein Bar 1 L,Oakhill Dairy,yes,67,yes,30,SYN-ST-02,2026-12-02T06:10:21+00:00,yes
+"Whitefield (ITPL Main Road), 560066",protein bar,4,Maple Lane Almond Protein Bar 50 g,Maple Lane,no,103,yes,,SYN-ST-02,2026-12-02T06:10:28+00:00,yes
+"Whitefield (ITPL Main Road), 560066",protein bar,5,Zenith Pantry Crunchy Protein Bar 200 g,Zenith Pantry,no,54,yes,,SYN-ST-02,2026-12-02T06:10:35+00:00,yes
+"Whitefield (ITPL Main Road), 560066",protein bar,6,Kestrel Nutrition Original Protein Bar 100 g,Kestrel Nutrition,no,51,yes,,SYN-ST-02,2026-12-02T06:10:42+00:00,yes
+"Whitefield (ITPL Main Road), 560066",protein bar,7,Pinecrest Light Protein Bar 100 g,Pinecrest,no,79,yes,,SYN-ST-02,2026-12-02T06:10:49+00:00,yes
+"Whitefield (ITPL Main Road), 560066",protein bar,8,Greenleaf Co Salted Protein Bar 100 g,Greenleaf Co,no,92,yes,30,SYN-ST-02,2026-12-02T06:10:56+00:00,yes
+"Whitefield (ITPL Main Road), 560066",protein bar,9,Brandalpha Almond Protein Bar 1 L,Brandalpha,no,50,yes,24,SYN-ST-02,2026-12-02T06:10:03+00:00,yes
+"Whitefield (ITPL Main Road), 560066",peanut butter,1,Urbanbite Salted Peanut Butter 200 g,Urbanbite,yes,183,yes,33,SYN-ST-02,2026-12-02T06:11:07+00:00,yes
+"Whitefield (ITPL Main Road), 560066",peanut butter,2,Greenleaf Co Crunchy Peanut Butter 200 g,Greenleaf Co,no,112,yes,33,SYN-ST-02,2026-12-02T06:11:14+00:00,yes
+"Whitefield (ITPL Main Road), 560066",peanut butter,3,Oakhill Dairy Crunchy Peanut Butter 200 g,Oakhill Dairy,no,187,yes,27,SYN-ST-02,2026-12-02T06:11:21+00:00,yes
+"Whitefield (ITPL Main Road), 560066",peanut butter,4,Lumo Snacks Berry Peanut Butter 1 L,Lumo Snacks,yes,150,yes,4,SYN-ST-02,2026-12-02T06:11:28+00:00,yes
+"Whitefield (ITPL Main Road), 560066",peanut butter,5,Urbanbite Chocolate Peanut Butter 1 L,Urbanbite,no,331,no,0,SYN-ST-02,2026-12-02T06:11:35+00:00,yes
+"Whitefield (ITPL Main Road), 560066",peanut butter,6,Lumo Snacks Chocolate Peanut Butter 50 g,Lumo Snacks,no,102,yes,,SYN-ST-02,2026-12-02T06:11:42+00:00,yes
+"Whitefield (ITPL Main Road), 560066",peanut butter,7,Greenleaf Co Light Peanut Butter 50 g,Greenleaf Co,no,181,yes,29,SYN-ST-02,2026-12-02T06:11:49+00:00,yes
+"Whitefield (ITPL Main Road), 560066",peanut butter,8,Pinecrest Classic Peanut Butter 100 g,Pinecrest,no,205,yes,13,SYN-ST-02,2026-12-02T06:11:56+00:00,yes
+"Whitefield (ITPL Main Road), 560066",peanut butter,9,Greenleaf Co Berry Peanut Butter 500 g,Greenleaf Co,no,162,yes,,SYN-ST-02,2026-12-02T06:11:03+00:00,yes
+"Whitefield (ITPL Main Road), 560066",peanut butter,10,Zenith Pantry Berry Peanut Butter 500 g,Zenith Pantry,no,242,yes,,SYN-ST-02,2026-12-02T06:11:10+00:00,yes
+"Whitefield (ITPL Main Road), 560066",greek yogurt,1,Lumo Snacks Chocolate Greek Yogurt 50 g,Lumo Snacks,no,91,yes,,SYN-ST-02,2026-12-02T06:12:07+00:00,yes
+"Whitefield (ITPL Main Road), 560066",greek yogurt,2,Zenith Pantry Original Greek Yogurt 1 L,Zenith Pantry,yes,51,yes,24,SYN-ST-02,2026-12-02T06:12:14+00:00,yes
+"Whitefield (ITPL Main Road), 560066",greek yogurt,3,Kestrel Nutrition Almond Greek Yogurt 50 g,Kestrel Nutrition,no,104,yes,19,SYN-ST-02,2026-12-02T06:12:21+00:00,yes
+"Whitefield (ITPL Main Road), 560066",greek yogurt,4,Kestrel Nutrition Light Greek Yogurt 1 L,Kestrel Nutrition,no,63,yes,2,SYN-ST-02,2026-12-02T06:12:28+00:00,yes
+"Whitefield (ITPL Main Road), 560066",greek yogurt,5,Brandalpha Almond Greek Yogurt 100 g,Brandalpha,no,68,yes,,SYN-ST-02,2026-12-02T06:12:35+00:00,yes
+"Whitefield (ITPL Main Road), 560066",greek yogurt,6,Zenith Pantry Almond Greek Yogurt 50 g,Zenith Pantry,no,51,no,0,SYN-ST-02,2026-12-02T06:12:42+00:00,yes
+"Whitefield (ITPL Main Road), 560066",greek yogurt,7,Oakhill Dairy Chocolate Greek Yogurt 250 g,Oakhill Dairy,no,102,yes,,SYN-ST-02,2026-12-02T06:12:49+00:00,yes
+"Whitefield (ITPL Main Road), 560066",cold coffee,1,Kestrel Nutrition Chocolate Cold Coffee 100 g,Kestrel Nutrition,yes,87,yes,21,SYN-ST-02,2026-12-02T06:13:07+00:00,yes
+"Whitefield (ITPL Main Road), 560066",cold coffee,2,Zenith Pantry Light Cold Coffee 200 g,Zenith Pantry,yes,119,yes,10,SYN-ST-02,2026-12-02T06:13:14+00:00,yes
+"Whitefield (ITPL Main Road), 560066",cold coffee,3,Maple Lane Crunchy Cold Coffee 1 L,Maple Lane,no,74,yes,,SYN-ST-02,2026-12-02T06:13:21+00:00,yes
+"Whitefield (ITPL Main Road), 560066",cold coffee,4,Oakhill Dairy Almond Cold Coffee 200 g,Oakhill Dairy,no,44,yes,34,SYN-ST-02,2026-12-02T06:13:28+00:00,yes
+"Whitefield (ITPL Main Road), 560066",cold coffee,5,Northfield Foods Crunchy Cold Coffee 1 L,Northfield Foods,no,107,yes,37,SYN-ST-02,2026-12-02T06:13:35+00:00,yes
+"Whitefield (ITPL Main Road), 560066",cold coffee,6,Greenleaf Co Original Cold Coffee 1 L,Greenleaf Co,no,87,yes,,SYN-ST-02,2026-12-02T06:13:42+00:00,yes
+"Whitefield (ITPL Main Road), 560066",cold coffee,7,Lumo Snacks Classic Cold Coffee 50 g,Lumo Snacks,no,106,yes,7,SYN-ST-02,2026-12-02T06:13:49+00:00,yes
+"Whitefield (ITPL Main Road), 560066",cold coffee,8,Lumo Snacks Salted Cold Coffee 200 g,Lumo Snacks,no,98,yes,,SYN-ST-02,2026-12-02T06:13:56+00:00,yes
+"Whitefield (ITPL Main Road), 560066",energy drink,1,Pinecrest Berry Energy Drink 100 g,Pinecrest,no,134,yes,,SYN-ST-02,2026-12-02T06:14:07+00:00,yes
+"Whitefield (ITPL Main Road), 560066",energy drink,2,Oakhill Dairy Original Energy Drink 500 g,Oakhill Dairy,no,107,yes,35,SYN-ST-02,2026-12-02T06:14:14+00:00,yes
+"Whitefield (ITPL Main Road), 560066",energy drink,3,Sunvale Chocolate Energy Drink 200 g,Sunvale,yes,110,no,0,SYN-ST-02,2026-12-02T06:14:21+00:00,yes
+"Whitefield (ITPL Main Road), 560066",energy drink,4,Greenleaf Co Crunchy Energy Drink 100 g,Greenleaf Co,yes,100,no,0,SYN-ST-02,2026-12-02T06:14:28+00:00,yes
+"Whitefield (ITPL Main Road), 560066",energy drink,5,Oakhill Dairy Classic Energy Drink 1 L,Oakhill Dairy,no,112,yes,40,SYN-ST-02,2026-12-02T06:14:35+00:00,yes
+"Whitefield (ITPL Main Road), 560066",energy drink,6,Brandalpha Almond Energy Drink 500 g,Brandalpha,no,132,yes,,SYN-ST-02,2026-12-02T06:14:42+00:00,yes
+"Whitefield (ITPL Main Road), 560066",dark chocolate,1,Oakhill Dairy Salted Dark Chocolate 500 g,Oakhill Dairy,no,194,yes,25,SYN-ST-02,2026-12-02T06:15:07+00:00,yes
+"Whitefield (ITPL Main Road), 560066",dark chocolate,2,Pinecrest Salted Dark Chocolate 500 g,Pinecrest,no,220,yes,36,SYN-ST-02,2026-12-02T06:15:14+00:00,yes
+"Whitefield (ITPL Main Road), 560066",dark chocolate,3,Brandalpha Salted Dark Chocolate 500 g,Brandalpha,yes,185,yes,5,SYN-ST-02,2026-12-02T06:15:21+00:00,yes
+"Whitefield (ITPL Main Road), 560066",dark chocolate,4,Northfield Foods Berry Dark Chocolate 1 L,Northfield Foods,no,114,yes,,SYN-ST-02,2026-12-02T06:15:28+00:00,yes
+"Whitefield (ITPL Main Road), 560066",dark chocolate,5,Oakhill Dairy Crunchy Dark Chocolate 50 g,Oakhill Dairy,no,229,no,0,SYN-ST-02,2026-12-02T06:15:35+00:00,yes
+"Whitefield (ITPL Main Road), 560066",dark chocolate,6,Zenith Pantry Classic Dark Chocolate 100 g,Zenith Pantry,no,168,yes,,SYN-ST-02,2026-12-02T06:15:42+00:00,yes
+"Whitefield (ITPL Main Road), 560066",dark chocolate,7,Urbanbite Light Dark Chocolate 1 L,Urbanbite,no,196,yes,34,SYN-ST-02,2026-12-02T06:15:49+00:00,yes
+"Whitefield (ITPL Main Road), 560066",dark chocolate,8,Sunvale Almond Dark Chocolate 200 g,Sunvale,no,99,yes,7,SYN-ST-02,2026-12-02T06:15:56+00:00,yes
+"Whitefield (ITPL Main Road), 560066",muesli,1,Pinecrest Salted Muesli 200 g,Pinecrest,yes,156,yes,21,SYN-ST-02,2026-12-02T06:16:07+00:00,yes
+"Whitefield (ITPL Main Road), 560066",muesli,2,Lumo Snacks Almond Muesli 50 g,Lumo Snacks,no,269,yes,40,SYN-ST-02,2026-12-02T06:16:14+00:00,yes
+"Whitefield (ITPL Main Road), 560066",muesli,3,Lumo Snacks Chocolate Muesli 100 g,Lumo Snacks,no,298,yes,2,SYN-ST-02,2026-12-02T06:16:21+00:00,yes
+"Whitefield (ITPL Main Road), 560066",muesli,4,Greenleaf Co Berry Muesli 50 g,Greenleaf Co,no,228,no,0,SYN-ST-02,2026-12-02T06:16:28+00:00,yes
+"Whitefield (ITPL Main Road), 560066",muesli,5,Urbanbite Chocolate Muesli 500 g,Urbanbite,no,294,yes,,SYN-ST-02,2026-12-02T06:16:35+00:00,yes
+"Whitefield (ITPL Main Road), 560066",muesli,6,Oakhill Dairy Berry Muesli 250 g,Oakhill Dairy,no,408,yes,6,SYN-ST-02,2026-12-02T06:16:42+00:00,yes
+"Whitefield (ITPL Main Road), 560066",muesli,7,Brandalpha Light Muesli 500 g,Brandalpha,no,390,yes,3,SYN-ST-02,2026-12-02T06:16:49+00:00,yes
+"Whitefield (ITPL Main Road), 560066",muesli,8,Zenith Pantry Light Muesli 50 g,Zenith Pantry,no,172,yes,,SYN-ST-02,2026-12-02T06:16:56+00:00,yes
+"Whitefield (ITPL Main Road), 560066",ice cream,1,Sunvale Chocolate Ice Cream 500 g,Sunvale,yes,187,yes,,SYN-ST-02,2026-12-02T06:17:07+00:00,yes
+"Whitefield (ITPL Main Road), 560066",ice cream,2,Maple Lane Classic Ice Cream 1 L,Maple Lane,yes,104,yes,2,SYN-ST-02,2026-12-02T06:17:14+00:00,yes
+"Whitefield (ITPL Main Road), 560066",ice cream,3,Northfield Foods Chocolate Ice Cream 50 g,Northfield Foods,no,354,yes,,SYN-ST-02,2026-12-02T06:17:21+00:00,yes
+"Whitefield (ITPL Main Road), 560066",ice cream,4,Kestrel Nutrition Berry Ice Cream 100 g,Kestrel Nutrition,no,72,yes,,SYN-ST-02,2026-12-02T06:17:28+00:00,yes
+"Whitefield (ITPL Main Road), 560066",ice cream,5,Urbanbite Berry Ice Cream 1 L,Urbanbite,no,102,yes,23,SYN-ST-02,2026-12-02T06:17:35+00:00,yes
+"Whitefield (ITPL Main Road), 560066",ice cream,6,Pinecrest Salted Ice Cream 500 g,Pinecrest,no,162,yes,,SYN-ST-02,2026-12-02T06:17:42+00:00,yes
+"Whitefield (ITPL Main Road), 560066",ice cream,7,Northfield Foods Berry Ice Cream 200 g,Northfield Foods,no,286,yes,,SYN-ST-02,2026-12-02T06:17:49+00:00,yes
+"Whitefield (ITPL Main Road), 560066",ice cream,8,Zenith Pantry Light Ice Cream 50 g,Zenith Pantry,no,265,no,0,SYN-ST-02,2026-12-02T06:17:56+00:00,yes
+"Whitefield (ITPL Main Road), 560066",chips,1,Greenleaf Co Light Potato Chips 250 g,Greenleaf Co,no,74,yes,9,SYN-ST-02,2026-12-02T06:18:07+00:00,yes
+"Whitefield (ITPL Main Road), 560066",chips,2,Greenleaf Co Almond Potato Chips 100 g,Greenleaf Co,yes,23,yes,12,SYN-ST-02,2026-12-02T06:18:14+00:00,yes
+"Whitefield (ITPL Main Road), 560066",chips,3,Maple Lane Salted Potato Chips 1 L,Maple Lane,yes,26,yes,39,SYN-ST-02,2026-12-02T06:18:21+00:00,yes
+"Whitefield (ITPL Main Road), 560066",chips,4,Greenleaf Co Original Potato Chips 200 g,Greenleaf Co,no,48,yes,30,SYN-ST-02,2026-12-02T06:18:28+00:00,yes
+"Whitefield (ITPL Main Road), 560066",chips,5,Zenith Pantry Light Potato Chips 500 g,Zenith Pantry,no,81,yes,40,SYN-ST-02,2026-12-02T06:18:35+00:00,yes
+"Whitefield (ITPL Main Road), 560066",chips,6,Oakhill Dairy Light Potato Chips 200 g,Oakhill Dairy,no,67,no,0,SYN-ST-02,2026-12-02T06:18:42+00:00,yes
+"Whitefield (ITPL Main Road), 560066",paneer,1,Northfield Foods Light Paneer 250 g,Northfield Foods,no,118,yes,3,SYN-ST-02,2026-12-02T06:19:07+00:00,yes
+"Whitefield (ITPL Main Road), 560066",paneer,2,Lumo Snacks Crunchy Paneer 1 L,Lumo Snacks,yes,138,no,0,SYN-ST-02,2026-12-02T06:19:14+00:00,yes
+"Whitefield (ITPL Main Road), 560066",paneer,3,Zenith Pantry Berry Paneer 250 g,Zenith Pantry,no,105,yes,37,SYN-ST-02,2026-12-02T06:19:21+00:00,yes
+"Whitefield (ITPL Main Road), 560066",paneer,4,Urbanbite Classic Paneer 200 g,Urbanbite,no,179,yes,,SYN-ST-02,2026-12-02T06:19:28+00:00,yes
+"Whitefield (ITPL Main Road), 560066",paneer,5,Northfield Foods Light Paneer 200 g,Northfield Foods,no,125,yes,31,SYN-ST-02,2026-12-02T06:19:35+00:00,yes
+"Whitefield (ITPL Main Road), 560066",paneer,6,Lumo Snacks Berry Paneer 1 L,Lumo Snacks,no,179,no,0,SYN-ST-02,2026-12-02T06:19:42+00:00,yes
+"Whitefield (ITPL Main Road), 560066",paneer,7,Pinecrest Original Paneer 1 L,Pinecrest,no,134,yes,37,SYN-ST-02,2026-12-02T06:19:49+00:00,yes
+"Whitefield (ITPL Main Road), 560066",paneer,8,Greenleaf Co Salted Paneer 100 g,Greenleaf Co,no,88,yes,14,SYN-ST-02,2026-12-02T06:19:56+00:00,yes
+"Whitefield (ITPL Main Road), 560066",paneer,9,Pinecrest Crunchy Paneer 250 g,Pinecrest,no,85,yes,2,SYN-ST-02,2026-12-02T06:19:03+00:00,yes
+"Yelahanka New Town, 560064",protein bar,1,Maple Lane Light Protein Bar 1 L,Maple Lane,no,109,yes,3,SYN-ST-03,2026-12-02T06:20:07+00:00,yes
+"Yelahanka New Town, 560064",protein bar,2,Northfield Foods Chocolate Protein Bar 50 g,Northfield Foods,no,77,yes,26,SYN-ST-03,2026-12-02T06:20:14+00:00,yes
+"Yelahanka New Town, 560064",protein bar,3,Urbanbite Chocolate Protein Bar 1 L,Urbanbite,yes,92,yes,,SYN-ST-03,2026-12-02T06:20:21+00:00,yes
+"Yelahanka New Town, 560064",protein bar,4,Maple Lane Crunchy Protein Bar 500 g,Maple Lane,no,57,yes,24,SYN-ST-03,2026-12-02T06:20:28+00:00,yes
+"Yelahanka New Town, 560064",protein bar,5,Kestrel Nutrition Crunchy Protein Bar 500 g,Kestrel Nutrition,no,56,yes,40,SYN-ST-03,2026-12-02T06:20:35+00:00,yes
+"Yelahanka New Town, 560064",protein bar,6,Urbanbite Salted Protein Bar 500 g,Urbanbite,no,91,yes,26,SYN-ST-03,2026-12-02T06:20:42+00:00,yes
+"Yelahanka New Town, 560064",protein bar,7,Kestrel Nutrition Classic Protein Bar 50 g,Kestrel Nutrition,no,119,yes,,SYN-ST-03,2026-12-02T06:20:49+00:00,yes
+"Yelahanka New Town, 560064",protein bar,8,Lumo Snacks Berry Protein Bar 1 L,Lumo Snacks,no,65,yes,29,SYN-ST-03,2026-12-02T06:20:56+00:00,yes
+"Yelahanka New Town, 560064",protein bar,9,Pinecrest Berry Protein Bar 250 g,Pinecrest,no,69,no,0,SYN-ST-03,2026-12-02T06:20:03+00:00,yes
+"Yelahanka New Town, 560064",protein bar,10,Sunvale Almond Protein Bar 100 g,Sunvale,no,46,yes,39,SYN-ST-03,2026-12-02T06:20:10+00:00,yes
+"Yelahanka New Town, 560064",peanut butter,1,Lumo Snacks Crunchy Peanut Butter 50 g,Lumo Snacks,yes,265,yes,39,SYN-ST-03,2026-12-02T06:21:07+00:00,yes
+"Yelahanka New Town, 560064",peanut butter,2,Kestrel Nutrition Almond Peanut Butter 1 L,Kestrel Nutrition,no,138,yes,14,SYN-ST-03,2026-12-02T06:21:14+00:00,yes
+"Yelahanka New Town, 560064",peanut butter,3,Oakhill Dairy Classic Peanut Butter 250 g,Oakhill Dairy,no,298,yes,29,SYN-ST-03,2026-12-02T06:21:21+00:00,yes
+"Yelahanka New Town, 560064",peanut butter,4,Sunvale Original Peanut Butter 1 L,Sunvale,yes,95,yes,,SYN-ST-03,2026-12-02T06:21:28+00:00,yes
+"Yelahanka New Town, 560064",peanut butter,5,Pinecrest Classic Peanut Butter 250 g,Pinecrest,no,167,no,0,SYN-ST-03,2026-12-02T06:21:35+00:00,yes
+"Yelahanka New Town, 560064",peanut butter,6,Northfield Foods Classic Peanut Butter 50 g,Northfield Foods,no,125,yes,23,SYN-ST-03,2026-12-02T06:21:42+00:00,yes
+"Yelahanka New Town, 560064",peanut butter,7,Brandalpha Salted Peanut Butter 500 g,Brandalpha,no,242,yes,40,SYN-ST-03,2026-12-02T06:21:49+00:00,yes
+"Yelahanka New Town, 560064",peanut butter,8,Maple Lane Berry Peanut Butter 1 L,Maple Lane,no,128,yes,7,SYN-ST-03,2026-12-02T06:21:56+00:00,yes
+"Yelahanka New Town, 560064",peanut butter,9,Sunvale Crunchy Peanut Butter 500 g,Sunvale,no,313,yes,,SYN-ST-03,2026-12-02T06:21:03+00:00,yes
+"Yelahanka New Town, 560064",greek yogurt,1,Zenith Pantry Salted Greek Yogurt 1 L,Zenith Pantry,no,91,yes,,SYN-ST-03,2026-12-02T06:22:07+00:00,yes
+"Yelahanka New Town, 560064",greek yogurt,2,Sunvale Crunchy Greek Yogurt 200 g,Sunvale,no,85,yes,18,SYN-ST-03,2026-12-02T06:22:14+00:00,yes
+"Yelahanka New Town, 560064",greek yogurt,3,Sunvale Salted Greek Yogurt 250 g,Sunvale,yes,60,yes,,SYN-ST-03,2026-12-02T06:22:21+00:00,yes
+"Yelahanka New Town, 560064",greek yogurt,4,Brandalpha Berry Greek Yogurt 50 g,Brandalpha,no,65,no,0,SYN-ST-03,2026-12-02T06:22:28+00:00,yes
+"Yelahanka New Town, 560064",greek yogurt,5,Northfield Foods Almond Greek Yogurt 200 g,Northfield Foods,no,105,yes,19,SYN-ST-03,2026-12-02T06:22:35+00:00,yes
+"Yelahanka New Town, 560064",greek yogurt,6,Zenith Pantry Crunchy Greek Yogurt 1 L,Zenith Pantry,no,77,yes,30,SYN-ST-03,2026-12-02T06:22:42+00:00,yes
+"Yelahanka New Town, 560064",greek yogurt,7,Urbanbite Classic Greek Yogurt 1 L,Urbanbite,no,87,yes,25,SYN-ST-03,2026-12-02T06:22:49+00:00,yes
+"Yelahanka New Town, 560064",greek yogurt,8,Lumo Snacks Chocolate Greek Yogurt 200 g,Lumo Snacks,no,35,yes,21,SYN-ST-03,2026-12-02T06:22:56+00:00,yes
+"Yelahanka New Town, 560064",cold coffee,1,Northfield Foods Salted Cold Coffee 200 g,Northfield Foods,no,127,yes,,SYN-ST-03,2026-12-02T06:23:07+00:00,yes
+"Yelahanka New Town, 560064",cold coffee,2,Sunvale Original Cold Coffee 50 g,Sunvale,yes,96,yes,,SYN-ST-03,2026-12-02T06:23:14+00:00,yes
+"Yelahanka New Town, 560064",cold coffee,3,Pinecrest Original Cold Coffee 200 g,Pinecrest,no,56,yes,,SYN-ST-03,2026-12-02T06:23:21+00:00,yes
+"Yelahanka New Town, 560064",cold coffee,4,Zenith Pantry Almond Cold Coffee 500 g,Zenith Pantry,no,126,yes,,SYN-ST-03,2026-12-02T06:23:28+00:00,yes
+"Yelahanka New Town, 560064",cold coffee,5,Greenleaf Co Classic Cold Coffee 100 g,Greenleaf Co,no,88,yes,25,SYN-ST-03,2026-12-02T06:23:35+00:00,yes
+"Yelahanka New Town, 560064",cold coffee,6,Lumo Snacks Original Cold Coffee 1 L,Lumo Snacks,no,115,yes,18,SYN-ST-03,2026-12-02T06:23:42+00:00,yes
+"Yelahanka New Town, 560064",cold coffee,7,Pinecrest Original Cold Coffee 1 L,Pinecrest,no,54,yes,25,SYN-ST-03,2026-12-02T06:23:49+00:00,yes
+"Yelahanka New Town, 560064",energy drink,1,Brandalpha Classic Energy Drink 250 g,Brandalpha,yes,129,yes,21,SYN-ST-03,2026-12-02T06:24:07+00:00,yes
+"Yelahanka New Town, 560064",energy drink,2,Brandalpha Berry Energy Drink 500 g,Brandalpha,yes,117,yes,13,SYN-ST-03,2026-12-02T06:24:14+00:00,yes
+"Yelahanka New Town, 560064",energy drink,3,Sunvale Original Energy Drink 500 g,Sunvale,no,95,yes,25,SYN-ST-03,2026-12-02T06:24:21+00:00,yes
+"Yelahanka New Town, 560064",energy drink,4,Kestrel Nutrition Salted Energy Drink 100 g,Kestrel Nutrition,no,103,no,0,SYN-ST-03,2026-12-02T06:24:28+00:00,yes
+"Yelahanka New Town, 560064",energy drink,5,Lumo Snacks Crunchy Energy Drink 500 g,Lumo Snacks,no,124,yes,,SYN-ST-03,2026-12-02T06:24:35+00:00,yes
+"Yelahanka New Town, 560064",energy drink,6,Greenleaf Co Classic Energy Drink 500 g,Greenleaf Co,no,132,no,0,SYN-ST-03,2026-12-02T06:24:42+00:00,yes
+"Yelahanka New Town, 560064",energy drink,7,Sunvale Chocolate Energy Drink 250 g,Sunvale,no,115,yes,,SYN-ST-03,2026-12-02T06:24:49+00:00,yes
+"Yelahanka New Town, 560064",energy drink,8,Sunvale Classic Energy Drink 50 g,Sunvale,no,101,yes,,SYN-ST-03,2026-12-02T06:24:56+00:00,yes
+"Yelahanka New Town, 560064",dark chocolate,1,Northfield Foods Light Dark Chocolate 250 g,Northfield Foods,no,157,yes,33,SYN-ST-03,2026-12-02T06:25:07+00:00,yes
+"Yelahanka New Town, 560064",dark chocolate,2,Urbanbite Classic Dark Chocolate 250 g,Urbanbite,yes,91,yes,10,SYN-ST-03,2026-12-02T06:25:14+00:00,yes
+"Yelahanka New Town, 560064",dark chocolate,3,Greenleaf Co Light Dark Chocolate 250 g,Greenleaf Co,yes,162,yes,,SYN-ST-03,2026-12-02T06:25:21+00:00,yes
+"Yelahanka New Town, 560064",dark chocolate,4,Urbanbite Chocolate Dark Chocolate 1 L,Urbanbite,no,86,yes,11,SYN-ST-03,2026-12-02T06:25:28+00:00,yes
+"Yelahanka New Town, 560064",dark chocolate,5,Zenith Pantry Classic Dark Chocolate 500 g,Zenith Pantry,no,190,yes,18,SYN-ST-03,2026-12-02T06:25:35+00:00,yes
+"Yelahanka New Town, 560064",dark chocolate,6,Oakhill Dairy Crunchy Dark Chocolate 250 g,Oakhill Dairy,no,185,yes,8,SYN-ST-03,2026-12-02T06:25:42+00:00,yes
+"Yelahanka New Town, 560064",dark chocolate,7,Lumo Snacks Classic Dark Chocolate 50 g,Lumo Snacks,no,184,yes,33,SYN-ST-03,2026-12-02T06:25:49+00:00,yes
+"Yelahanka New Town, 560064",dark chocolate,8,Pinecrest Crunchy Dark Chocolate 200 g,Pinecrest,no,174,yes,31,SYN-ST-03,2026-12-02T06:25:56+00:00,yes
+"Yelahanka New Town, 560064",dark chocolate,9,Northfield Foods Salted Dark Chocolate 500 g,Northfield Foods,no,161,yes,21,SYN-ST-03,2026-12-02T06:25:03+00:00,yes
+"Yelahanka New Town, 560064",muesli,1,Pinecrest Almond Muesli 500 g,Pinecrest,yes,378,yes,27,SYN-ST-03,2026-12-02T06:26:07+00:00,yes
+"Yelahanka New Town, 560064",muesli,2,Urbanbite Crunchy Muesli 100 g,Urbanbite,no,229,yes,,SYN-ST-03,2026-12-02T06:26:14+00:00,yes
+"Yelahanka New Town, 560064",muesli,3,Urbanbite Crunchy Muesli 200 g,Urbanbite,no,293,yes,34,SYN-ST-03,2026-12-02T06:26:21+00:00,yes
+"Yelahanka New Town, 560064",muesli,4,Lumo Snacks Berry Muesli 100 g,Lumo Snacks,yes,208,yes,,SYN-ST-03,2026-12-02T06:26:28+00:00,yes
+"Yelahanka New Town, 560064",muesli,5,Brandalpha Original Muesli 200 g,Brandalpha,no,386,yes,22,SYN-ST-03,2026-12-02T06:26:35+00:00,yes
+"Yelahanka New Town, 560064",muesli,6,Pinecrest Almond Muesli 100 g,Pinecrest,no,347,yes,,SYN-ST-03,2026-12-02T06:26:42+00:00,yes
+"Yelahanka New Town, 560064",muesli,7,Sunvale Berry Muesli 100 g,Sunvale,no,244,yes,,SYN-ST-03,2026-12-02T06:26:49+00:00,yes
+"Yelahanka New Town, 560064",muesli,8,Zenith Pantry Classic Muesli 250 g,Zenith Pantry,no,155,yes,,SYN-ST-03,2026-12-02T06:26:56+00:00,yes
+"Yelahanka New Town, 560064",muesli,9,Urbanbite Salted Muesli 200 g,Urbanbite,no,175,yes,,SYN-ST-03,2026-12-02T06:26:03+00:00,yes
+"Yelahanka New Town, 560064",ice cream,1,Brandalpha Crunchy Ice Cream 500 g,Brandalpha,yes,274,yes,,SYN-ST-03,2026-12-02T06:27:07+00:00,yes
+"Yelahanka New Town, 560064",ice cream,2,Northfield Foods Chocolate Ice Cream 500 g,Northfield Foods,no,223,yes,,SYN-ST-03,2026-12-02T06:27:14+00:00,yes
+"Yelahanka New Town, 560064",ice cream,3,Zenith Pantry Berry Ice Cream 100 g,Zenith Pantry,yes,31,yes,36,SYN-ST-03,2026-12-02T06:27:21+00:00,yes
+"Yelahanka New Town, 560064",ice cream,4,Sunvale Crunchy Ice Cream 200 g,Sunvale,no,129,yes,,SYN-ST-03,2026-12-02T06:27:28+00:00,yes
+"Yelahanka New Town, 560064",ice cream,5,Zenith Pantry Light Ice Cream 250 g,Zenith Pantry,no,281,yes,27,SYN-ST-03,2026-12-02T06:27:35+00:00,yes
+"Yelahanka New Town, 560064",ice cream,6,Kestrel Nutrition Chocolate Ice Cream 50 g,Kestrel Nutrition,no,110,yes,,SYN-ST-03,2026-12-02T06:27:42+00:00,yes
+"Yelahanka New Town, 560064",chips,1,Northfield Foods Classic Potato Chips 50 g,Northfield Foods,no,46,yes,17,SYN-ST-03,2026-12-02T06:28:07+00:00,yes
+"Yelahanka New Town, 560064",chips,2,Brandalpha Crunchy Potato Chips 1 L,Brandalpha,no,22,yes,27,SYN-ST-03,2026-12-02T06:28:14+00:00,yes
+"Yelahanka New Town, 560064",chips,3,Lumo Snacks Light Potato Chips 100 g,Lumo Snacks,yes,54,yes,,SYN-ST-03,2026-12-02T06:28:21+00:00,yes
+"Yelahanka New Town, 560064",chips,4,Oakhill Dairy Almond Potato Chips 100 g,Oakhill Dairy,no,89,yes,18,SYN-ST-03,2026-12-02T06:28:28+00:00,yes
+"Yelahanka New Town, 560064",chips,5,Northfield Foods Crunchy Potato Chips 200 g,Northfield Foods,no,27,yes,22,SYN-ST-03,2026-12-02T06:28:35+00:00,yes
+"Yelahanka New Town, 560064",chips,6,Lumo Snacks Berry Potato Chips 50 g,Lumo Snacks,no,79,no,0,SYN-ST-03,2026-12-02T06:28:42+00:00,yes
+"Yelahanka New Town, 560064",chips,7,Brandalpha Berry Potato Chips 200 g,Brandalpha,no,56,yes,22,SYN-ST-03,2026-12-02T06:28:49+00:00,yes
+"Yelahanka New Town, 560064",chips,8,Sunvale Crunchy Potato Chips 200 g,Sunvale,no,30,yes,,SYN-ST-03,2026-12-02T06:28:56+00:00,yes
+"Yelahanka New Town, 560064",paneer,1,Kestrel Nutrition Original Paneer 200 g,Kestrel Nutrition,no,138,yes,,SYN-ST-03,2026-12-02T06:29:07+00:00,yes
+"Yelahanka New Town, 560064",paneer,2,Maple Lane Berry Paneer 50 g,Maple Lane,yes,151,yes,,SYN-ST-03,2026-12-02T06:29:14+00:00,yes
+"Yelahanka New Town, 560064",paneer,3,Kestrel Nutrition Original Paneer 1 L,Kestrel Nutrition,no,181,yes,35,SYN-ST-03,2026-12-02T06:29:21+00:00,yes
+"Yelahanka New Town, 560064",paneer,4,Zenith Pantry Almond Paneer 200 g,Zenith Pantry,no,137,yes,2,SYN-ST-03,2026-12-02T06:29:28+00:00,yes
+"Yelahanka New Town, 560064",paneer,5,Brandalpha Classic Paneer 500 g,Brandalpha,no,145,yes,32,SYN-ST-03,2026-12-02T06:29:35+00:00,yes
+"Yelahanka New Town, 560064",paneer,6,Brandalpha Berry Paneer 500 g,Brandalpha,no,185,yes,,SYN-ST-03,2026-12-02T06:29:42+00:00,yes
+"Yelahanka New Town, 560064",paneer,7,Brandalpha Crunchy Paneer 50 g,Brandalpha,no,113,yes,,SYN-ST-03,2026-12-02T06:29:49+00:00,yes
+"Yelahanka New Town, 560064",paneer,8,Urbanbite Chocolate Paneer 200 g,Urbanbite,no,159,yes,30,SYN-ST-03,2026-12-02T06:29:56+00:00,yes
+"Yelahanka New Town, 560064",paneer,9,Maple Lane Almond Paneer 100 g,Maple Lane,no,106,yes,,SYN-ST-03,2026-12-02T06:29:03+00:00,yes
