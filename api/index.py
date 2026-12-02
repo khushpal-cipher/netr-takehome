@@ -1,7 +1,7 @@
 """Vercel entry point for the Peakfuel page and ask-box (demo deploy).
 
 Serves the same page as `python -m peakfuel.web`, from a read-only copy of a crawled
-database (deploy/peakfuel_demo.db, raw page bodies removed to keep it small).
+database (deploy/1-peakfuel_demo.db, raw page bodies removed to keep it small).
 No model key is set here, so the ask-box runs in its offline rule-based mode and says so.
 """
 import json, os, shutil, sys
@@ -13,7 +13,7 @@ from peakfuel import web, ask  # noqa: E402
 
 DB = "/tmp/peakfuel_demo.db"
 if not os.path.exists(DB):
-    shutil.copy(os.path.join(ROOT, "deploy", "peakfuel_demo.db"), DB)
+    shutil.copy(os.path.join(ROOT, "deploy", "1-peakfuel_demo.db"), DB)
 _con, _d = web.build(DB)
 
 
