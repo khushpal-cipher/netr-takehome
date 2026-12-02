@@ -107,8 +107,7 @@ def answer_view(question, dbpath):
         else:
             out["summary"] = ("%s, Peakfuel got %s%% of organic first-screen slots%s, and %s%% from ads. Based on %d measured searches.%s"
                               % (period, _num(org), scope, _num(spo), n, extra))
-            out["facts"] = [["Organic share", _num(org) + "%"], ["Ad (sponsored) share", _num(spo) + "%"],
-                            ["Measured searches", str(n)], ["Period", when]]
+            out["cards"] = [[_num(org) + "%", "organic share"], [_num(spo) + "%", "from ads"], [str(n), "searches measured"]]
         out["details"] = note + "\n\n" + who + ("\n\nQuery used:\n" + sql if sql else "")
         return out
     if rows and len(rows[0]) == 5 and "out_since" in text:
@@ -148,7 +147,7 @@ def page(d):
     return """<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Peakfuel morning</title>
 <style>body{font:15px system-ui;max-width:880px;margin:20px auto;padding:0 12px}h1{font-size:20px}.msg{font-size:18px;background:#eef;padding:12px;border-radius:6px}
 .trust{background:#ffe;padding:8px;font-size:13px;border:1px solid #cc9}table{border-collapse:collapse;margin:6px 0}td,th{border:1px solid #ccc;padding:3px 8px;text-align:left}
-.k{display:inline-block;margin:8px 20px 8px 0}.k b{font-size:24px;display:block}#a{width:70%%;font-size:16px;padding:8px}#ab{font-size:16px;padding:8px 18px}.out{background:#eaf6ea;border:1px solid #8c8;padding:12px;margin-top:8px;font-size:15px}.out .sum{font-size:17px;margin:0 0 8px}.out .facts{margin:4px 0 8px}.out th{background:#f4fbf4;font-weight:600}.out summary{cursor:pointer;color:#357}.out pre{white-space:pre-wrap;font-size:12px;margin:6px 0 0}.out[hidden]{display:none}</style>
+.k{display:inline-block;margin:8px 20px 8px 0}.k b{font-size:24px;display:block}#a{width:70%%;font-size:16px;padding:8px}#ab{font-size:16px;padding:8px 18px}.out{background:#eaf6ea;border:1px solid #8c8;border-radius:10px;padding:14px;margin-top:10px;font-size:15px}.out .sum{font-size:20px;line-height:1.4;margin:0 0 12px}.cards{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}.card{flex:1 1 90px;background:#fff;border:1px solid #bdd;border-radius:10px;padding:10px 12px;text-align:center}.card b{display:block;font-size:30px;line-height:1.1;color:#145}.card span{font-size:13px;color:#456}.out .facts{margin:4px 0 8px}.out th{background:#f4fbf4;font-weight:600}.out summary{cursor:pointer;color:#357}.out pre{white-space:pre-wrap;font-size:12px;margin:6px 0 0}.out[hidden]{display:none}</style>
 <h1>Peakfuel: search visibility, %(day)s (latest measured day)</h1>
 <div class=msg>%(msg)s</div>
 <form id=askf onsubmit="return go(event)"><h2 style="margin:12px 0 4px">Ask a question about this data</h2>
@@ -161,6 +160,7 @@ if(!q){add('p','sum','Type a question first, then press Ask.');return false}
 add('p','sum','Working on it...');b.disabled=true;
 try{const r=await fetch('/ask',{method:'POST',body:q});const j=await r.json();clear();
 add('p','sum',j.summary||j.text||'No answer.');
+if(j.cards&&j.cards.length){const cs=add('div','cards');j.cards.forEach(c=>{const d=document.createElement('div');d.className='card';const b=document.createElement('b');b.textContent=c[0];const l=document.createElement('span');l.textContent=c[1];d.appendChild(b);d.appendChild(l);cs.appendChild(d)})}
 if(j.facts&&j.facts.length){const t=add('table','facts');j.facts.forEach(f=>{const tr=document.createElement('tr');['th','td'].forEach((k,i)=>{const c=document.createElement(k);c.textContent=f[i];tr.appendChild(c)});t.appendChild(tr)})}
 if(j.details){const d=add('details'),s=document.createElement('summary');s.textContent='Show details';d.appendChild(s);const p=document.createElement('pre');p.textContent=j.details;d.appendChild(p)}}
 catch(e){clear();add('p','sum','Sorry, that did not work: '+e)}
