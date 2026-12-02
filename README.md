@@ -37,7 +37,7 @@ Tests: `python -m unittest discover -s tests` (units), `python tests/test_resume
 - Reject, do not repair: quiet failures are retried, never filled in.
 
 ## What we left out
-No charts library, no login on the page, no per-product price tracking (price is stored, not analysed), no revenue or sales (not in the data), no alerting, no tests of the page HTML. Part 1 has no data (see `zepto/HALF_PAGE.md`).
+No charts library, no login on the page, no per-product price tracking (price is stored, not analysed), no revenue or sales (not in the data), no alerting, no tests of the page HTML. Part 1 has no real data (see `zepto/HALF_PAGE.md`). `zepto/synthetic/` holds a clearly labelled SYNTHETIC sample of the CSV format, generated because the crawl was blocked; it is not Zepto data.
 
 ## Running this every night for 40 stores x 150 keywords x 4 times a day
 That is 24,000 searches per run-day and up to 72,000 requests. At 1 request per second that is about 20 hours, so: a shared rate limiter with per-store budgets and one worker pool per store; Postgres instead of SQLite (many writers); a real job queue with leases instead of "all non-complete rows"; page 1 first for every search, later pages as a second pass, so the top-8 numbers are ready early; raw responses to object storage with a retention rule; coverage and "silent failure" rate as monitored metrics with alerts; a run id per crawl so 4 runs a day are separate snapshots (today the key is store x keyword x day); store de-duplication driven by a store master list, not by coordinates.
