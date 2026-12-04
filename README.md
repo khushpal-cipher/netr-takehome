@@ -1,8 +1,53 @@
-# Netr take-home: Peakfuel pipeline (Part 2) and Zepto attempt (Part 1)
+# Peakfuel: search visibility monitor for quick-commerce
 
-Python 3.10+, standard library only. Nothing to install.
+Peakfuel watches how often a brand shows up on the first screen of quick-commerce search results, flags what is likely behind a drop, and lets you ask questions about the data in plain English.
 
-## How to run (Part 2)
+It was built as a take-home for [Netr](https://trynetr.com) against a mock quick-commerce platform ("QuickShelf"), plus an attempt at collecting real Zepto search data. Everything runs on Python 3.10+ with the standard library only. Nothing to install.
+
+**Live demo:** https://netr-takehome-bice.vercel.app (synthetic data from the mock platform; the ask-box runs in offline mode there)
+
+## What it does
+
+- **Collects** search results for every store x keyword x day (2,016 searches over 14 days) from the platform's API, and survives crashes, rate limits and bad responses.
+- **Checks its own data.** Each search is marked fully measured, top-8 only, or not measured. Anything not measured is excluded, never counted as zero.
+- **Reports** one headline ("organic visibility is down X pts, likely causes ..."), organic and sponsored share against the prior 7 days, a 14 day trend, where ground was lost by keyword and store, which competitor ads took slots, and which products are out of stock.
+- **Answers questions** in an ask-box. A model writes one read-only SQL query, the answer is built from the returned rows, and out-of-scope questions are refused.
+
+## How it works
+
+```
+ mock platform API
+        |
+   crawler (peakfuel/crawl.py)      restart-safe, validates every response
+        |
+   SQLite (searches, pages, results, crawl_events)
+        |
+   checks (peakfuel/checks.py)      coverage, partial searches, duplicate stores
+        |
+   metrics (peakfuel/metrics.py)    shares, trends, competitor ads, stock alerts
+      /          \
+ web page      ask-box (peakfuel/ask.py)
+ (peakfuel/web.py)   read-only SQL, answer checked against rows
+```
+
+| Part | File | Role |
+| --- | --- | --- |
+| Crawler | `peakfuel/crawl.py` | Fetches pages with retries and backoff; job state lives in the database, so `kill -9` and re-run resumes |
+| Storage | `peakfuel/db.py` | SQLite schema and the read-only views the ask-box may query |
+| Trust checks | `peakfuel/checks.py` | Coverage gate (90%), partial and missing searches, duplicate store detection |
+| Metrics | `peakfuel/metrics.py` | Organic and sponsored share, trend, competitor ads, out-of-stock alerts |
+| Web page | `peakfuel/web.py` | The report page and the ask-box form |
+| Ask-box | `peakfuel/ask.py` | Model-written SELECT on a locked-down connection, offline rule-based fallback |
+
+## Tech stack
+
+- Python 3.10+, standard library only (`sqlite3`, `http.server`, `urllib`, `unittest`)
+- SQLite for storage
+- Optional LLM for the ask-box: Anthropic, OpenAI, Groq, Gemini, NVIDIA or any OpenAI-compatible endpoint
+- Vercel (free tier) for the demo deploy
+
+## Quick start
+
 ```bash
 python quickshelf_mock.py &                      # Jai's fake platform (copy it from his folder into this directory; not included here), http://127.0.0.1:8765
 python -m peakfuel.crawl --workers 16 --rate 10  # about 12 minutes; safe to kill (Ctrl+C or kill -9) and re-run, it resumes
@@ -13,7 +58,25 @@ Ask-box key: it reads the model key from the environment. Set `ASK_PROVIDER` to 
 
 Tests: `python -m unittest discover -s tests` (units), `python tests/test_resume.py` (kill -9 test, log in `tests/resume_test_log.txt`), `python tests/eval_askbox.py` (ask-box eval; needs a crawled `peakfuel.db` in the current folder or `PEAKFUEL_DB=path`, so run the crawl first, about 12 minutes).
 
-## What each piece does
+## Project layout
+
+```
+peakfuel/            crawler, storage, checks, metrics, web page, ask-box
+tests/               unit tests, kill -9 resume test, ask-box eval, Zepto-like fixture server
+zepto/               Zepto crawler attempt, method note, synthetic CSV sample
+api/, vercel.json    Vercel demo deploy
+deploy/              read-only copy of the crawl used by the demo
+ai-chat-logs/        planning and audit chats with Claude
+```
+
+## Results at a glance
+
+- Crawler: kill -9 after 4 s and restart gives the same data hash as an uninterrupted run, with no duplicate rows.
+- Ask-box, offline router: 29/29 answerable and 8/8 refusals on the development set; 8/8 and 6/6 on the held-out set.
+- Ask-box, live model (Groq `openai/gpt-oss-120b`, one run, 1 Dec 2026): 28/30 lines on the development set, 5/8 answerable on the held-out set, all refusals correct. It did not reach the 90% bar on held-out questions; details below.
+- Zepto data collection: blocked by Zepto's bot check, so the real CSV has headers only. See `zepto/HALF_PAGE.md`.
+
+## Components in detail
 1. **Crawler** (`peakfuel/crawl.py`). One search = store x keyword x day, 2,016 of them. State lives only in SQLite. Each page is saved with its result rows in one transaction, so `kill -9` leaves whole pages only. On restart it continues each unfinished search from its next missing page. Handles: 429 (waits `Retry-After`), 500/502, 5 second timeout (the mock stalls 8 s on one store), and quiet failures. A response is kept only if it proves itself: `total` present, same store/keyword/day/page we asked for, result count equals what `total` implies, positions in order, `has_next` agrees with `total`. That catches the empty-200 failures and the store that silently answers as a different store. Tested: kill -9 after 4 s, restart, the data hash equals an uninterrupted run, no duplicate rows.
 2. **Storage** (SQLite file). `searches` (job state), `pages` (raw JSON kept), `results`, `crawl_events`. The ask-box's SQL reads only the views `snapshots` and `top8` (plus `keywords` and `stores`) on a read-only connection. The page and the stock list are computed in Python from the raw tables, not from those views alone.
 3. **Checks** (`peakfuel/checks.py`). Each search is `full`, `top8` (page 1 fine, a later page failed: top-8 numbers are valid, deeper ranks unknown) or not measured. Not measured is excluded, never zero. A search with `total` 0 is a real "no results" (Pune / matcha powder) and is listed separately. Duplicate store detection: S07 has the same coordinates and the same top results (product and sponsored flag) as S03, so it would double count Indiranagar; it is dropped once, in the views. The page refuses to show numbers if coverage is under 90% (one gate, `checks.MIN_COVERAGE`, used by the trust flag, the page and the headline day). Coverage is reported two ways: first page measured (top-8 numbers valid) and every page measured. Partial searches are listed as top-8 only, not as not measured.
@@ -63,7 +126,7 @@ Model: Groq free tier, `openai/gpt-oss-120b`, run on 1 Dec 2026. Ground truth is
 - **What this does not cover.** The answerable questions are one template (organic and sponsored share for a keyword, day or city). We did not test competitor, stock or ranking questions live. One model, one run each, 14 to 30 questions: treat it as evidence of how the ask-box behaves, not as proof of accuracy. Out-of-scope, out-of-window and filtered-stock questions are refused in code before the model, so those refusals do not depend on the model.
 - **Known open issues** we did not fix: the checks and the page use two slightly different coverage definitions (zero-result searches count as measured in `checks`, not in the volume-weighted `metrics`); `since` in the stock list is the earliest of the last four out-of-stock sightings; `numbers_ok` only catches invented numbers.
 
-## Part 1 test fixture (not Zepto)
+## Zepto crawler test fixture (not Zepto)
 `tests/fixture_zepto_like/server.py` is a local test server with an invented format (endpoints `/fixture/...`, bodies marked `"fixture": true`, products named `FIXTURE ...`). `python tests/test_fixture_zepto_like.py` runs 8 crawler tests against it: challenge stop, 429 with `Retry-After`, timeout retry, wrong-store rejection, empty result, CSV columns and blanks, resume, and a guard that refuses to write test output to `zepto/zepto_results.csv`. It does not prove that Zepto's real endpoints, JSON, location setting or rate limits work as assumed, and no fixture output is in the real CSV (which still has headers only).
 
 ## Demo deploy (Vercel)
